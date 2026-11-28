@@ -20,6 +20,7 @@ package org.codehaus.plexus.archivers.config;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.components.io.filemappers.FileMapper;
@@ -31,43 +32,44 @@ import org.codehaus.plexus.components.io.fileselectors.FileSelector;
  * @Since 5.0.0
  */
 final class DefaultUnArchiverSettings implements UnArchiverSettings {
-    private final UnArchiver unarchiver;
 
-    DefaultUnArchiverSettings(UnArchiver unarchiver) {
-        this.unarchiver = Objects.requireNonNull(unarchiver, "unarchiver");
-    }
-
-    @Override
+	private Optional<Path> destinationDirectory = Optional.empty();
+	private Optional<ExistingFileHandling> existingFileHandling = Optional.empty();
+	private Optional<List<FileMapper>> fileMappers = Optional.empty();
+	private Optional<List<FileSelector>> fileSelectors = Optional.empty();
+	private Optional<PermissionHandling> permissionHandling = Optional.empty();
+	
+	@Override
     public void setDestinationDirectory(Path destinationDirectory) {
-        unarchiver.setDestDirectory(Objects.requireNonNull(destinationDirectory, "destinationDirectory")
-                .toFile());
-    }
-
-    @Override
-    public void setDestinationFile(Path destinationFile) {
-        unarchiver.setDestFile(
-                Objects.requireNonNull(destinationFile, "destinationFile").toFile());
+		this.destinationDirectory = Optional.of(destinationDirectory);
     }
 
     @Override
     public void setExistingFileHandling(ExistingFileHandling existingFileHandling) {
-        unarchiver.setOverwrite(
-                Objects.requireNonNull(existingFileHandling, "existingFileHandling") == ExistingFileHandling.OVERWRITE);
+    	this.existingFileHandling = Optional.of(existingFileHandling);
     }
 
     @Override
     public void setFileMappers(List<FileMapper> fileMappers) {
-        unarchiver.setFileMappers(List.copyOf(fileMappers).toArray(FileMapper[]::new));
+    	this.fileMappers = Optional.of(fileMappers);
     }
 
     @Override
     public void setFileSelectors(List<FileSelector> fileSelectors) {
-        unarchiver.setFileSelectors(List.copyOf(fileSelectors).toArray(FileSelector[]::new));
+    	this.fileSelectors = Optional.of(fileSelectors);
     }
 
     @Override
     public void setPermissionHandling(PermissionHandling permissionHandling) {
-        unarchiver.setIgnorePermissions(
-                Objects.requireNonNull(permissionHandling, "permissionHandling") == PermissionHandling.IGNORE);
+    	this.permissionHandling = Optional.of(permissionHandling);
+    }
+    
+    void apply(UnArchiver unarchiver) {
+    	destinationDirectory.map(Path::toFile).ifPresent(unarchiver::setDestDirectory);
+    	existingFileHandling.map(h -> h == ExistingFileHandling.OVERWRITE).ifPresent(unarchiver::setOverwrite);
+    	fileMappers.ifPresent(l -> unarchiver.setFileMappers(List.copyOf(l).toArray(FileMapper[]::new)));
+    	fileSelectors.ifPresent(l -> unarchiver.setFileSelectors(List.copyOf(l).toArray(FileSelector[]::new)));
+    	permissionHandling.map(h -> h == PermissionHandling.IGNORE).ifPresent(unarchiver::setIgnorePermissions);
+
     }
 }
