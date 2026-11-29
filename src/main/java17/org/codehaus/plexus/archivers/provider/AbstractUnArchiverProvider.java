@@ -37,4 +37,11 @@ public abstract non-sealed class AbstractUnArchiverProvider implements UnArchive
     public final UnArchiver newUnArchiver() {
     	return createUnarchiver();
     }
+    
+    protected abstract UnArchiverProviderDescriptor createDescriptor();
+
+    @Override
+    public final UnArchiverProviderDescriptor descriptor() {
+    	return createDescriptor();
+    }
 }

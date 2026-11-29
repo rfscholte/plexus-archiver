@@ -29,4 +29,6 @@ public sealed interface UnArchiverProvider permits AbstractUnArchiverProvider {
     String getName();
 
     UnArchiver newUnArchiver();
+    
+    UnArchiverProviderDescriptor descriptor();
 }

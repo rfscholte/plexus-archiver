@@ -19,12 +19,19 @@ package org.codehaus.plexus.archiver.jar;
 
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archivers.provider.AbstractUnArchiverProvider;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Destination;
+
 
 /**
  * @since 5.0.0
  */
 public final class JarUnArchiverProvider extends AbstractUnArchiverProvider {
 
+	private final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
+			.destination(Destination.DIRECTORY)
+			.build(); 
+	
     @Override
     public String getName() {
         return "jar";
@@ -33,5 +40,10 @@ public final class JarUnArchiverProvider extends AbstractUnArchiverProvider {
     @Override
     protected UnArchiver createUnarchiver() {
         return new JarUnArchiver();
+    }
+    
+    @Override
+    public UnArchiverProviderDescriptor createDescriptor() {
+    	return descriptor;
     }
 }

@@ -19,12 +19,18 @@ package org.codehaus.plexus.archiver.tar;
 
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archivers.provider.AbstractUnArchiverProvider;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Destination;
 
 /**
  * @since 5.0.0
  */
 public final class TarUnArchiverProvider extends AbstractUnArchiverProvider {
 
+	private final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
+			.destination(Destination.DIRECTORY)
+			.build(); 
+	
     @Override
     public String getName() {
         return "tar";
@@ -33,5 +39,10 @@ public final class TarUnArchiverProvider extends AbstractUnArchiverProvider {
     @Override
     protected UnArchiver createUnarchiver() {
         return new TarUnArchiver();
+    }
+    
+    @Override
+    public UnArchiverProviderDescriptor createDescriptor() {
+    	return descriptor;
     }
 }

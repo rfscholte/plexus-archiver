@@ -19,12 +19,18 @@ package org.codehaus.plexus.archiver.bzip2;
 
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archivers.provider.AbstractUnArchiverProvider;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Destination;
 
 /**
  * @since 5.0.0
  */
 public final class BZip2UnArchiverProvider extends AbstractUnArchiverProvider {
 
+	private static final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
+			.destination(Destination.FILE)
+			.build(); 
+	
     @Override
     public String getName() {
         return "bzip2";
@@ -34,4 +40,10 @@ public final class BZip2UnArchiverProvider extends AbstractUnArchiverProvider {
     protected UnArchiver createUnarchiver() {
         return new BZip2UnArchiver();
     }
+    
+    @Override
+    public UnArchiverProviderDescriptor createDescriptor() {
+    	return descriptor;
+    }
+    
 }

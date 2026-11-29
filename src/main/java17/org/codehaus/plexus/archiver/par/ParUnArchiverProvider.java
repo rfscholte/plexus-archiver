@@ -19,12 +19,18 @@ package org.codehaus.plexus.archiver.par;
 
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archivers.provider.AbstractUnArchiverProvider;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Destination;
 
 /**
  * @since 5.0.0
  */
 public final class ParUnArchiverProvider extends AbstractUnArchiverProvider {
 
+	private final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
+			.destination(Destination.DIRECTORY)
+			.build();
+	
     @Override
     public String getName() {
         return "par";
@@ -33,5 +39,10 @@ public final class ParUnArchiverProvider extends AbstractUnArchiverProvider {
     @Override
     protected UnArchiver createUnarchiver() {
         return new ParUnArchiver();
+    }
+    
+    @Override
+    public UnArchiverProviderDescriptor createDescriptor() {
+    	return descriptor;
     }
 }
