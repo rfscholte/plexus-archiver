@@ -34,9 +34,7 @@ public abstract non-sealed class AbstractUnArchiverProvider implements UnArchive
     protected abstract UnArchiver createUnarchiver();
 
     @Override
-    public final UnArchiver newUnArchiver(UnArchiverConfiguration configuration) {
-        UnArchiver unarchiver = createUnarchiver();
-        configuration.applyOn(unarchiver);
-        return unarchiver;
+    public final UnArchiver newUnArchiver() {
+    	return createUnarchiver();
     }
 }

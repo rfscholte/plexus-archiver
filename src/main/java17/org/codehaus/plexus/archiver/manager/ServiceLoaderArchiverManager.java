@@ -81,22 +81,7 @@ public class ServiceLoaderArchiverManager extends AbstractArchiverManager {
     } 
 
     private static UnArchiverFactory toUnArchiverFactory(UnArchiverProvider provider) {
-    	return new UnArchiverFactory() {
-			
-			@Override
-			public UnArchiver create() {
-				return provider.newUnArchiver(UnArchiverConfiguration.config(c-> {}));
-			}
-			
-			@Override
-		    public ArchiveExtractor create(UnArchiverConfiguration configuration) {
-				return path -> {
-			    	UnArchiver unarchiver = provider.newUnArchiver(configuration);
-			    	unarchiver.setSourceFile(path.toFile());
-			    	unarchiver.extract();
-				};
-		    }
-		};
+    	return new ServiceLoaderUnArchiverFactory(provider);
     } 
     
     private static PlexusIoResourceCollectionFactory toPlexusIoResourceCollectionFactory(PlexusIoResourceCollectionProvider provider) {

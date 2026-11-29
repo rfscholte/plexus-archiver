@@ -33,9 +33,9 @@ public interface UnArchiverFactory {
     default ArchiveExtractor create(UnArchiverConfiguration configuration) {
     	return path -> {
             UnArchiver unArchiver =  create();
-            unArchiver.setSourceFile(path.toFile());
             configuration.applyOn(unArchiver);
 
+            unArchiver.setSourceFile(path.toFile());
             unArchiver.extract();
     	};
     }

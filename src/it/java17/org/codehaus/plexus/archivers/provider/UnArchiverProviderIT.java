@@ -42,16 +42,18 @@ class UnArchiverProviderIT {
         Path source = directory.resolve("source.zip");
         Path destination = directory.resolve("output");
 
-        UnArchiver unarchiver = new ZipUnArchiverProvider().newUnArchiver(UnArchiverConfiguration.config(
+        UnArchiver unarchiver = new ZipUnArchiverProvider().newUnArchiver();
+        
+        UnArchiverConfiguration config = UnArchiverConfiguration.config(
         		configurer -> {
             configurer.setDestinationDirectory(destination);
             configurer.setExistingFileHandling(ExistingFileHandling.KEEP_NEWER);
             configurer.setFileMappers(List.of());
             configurer.setFileSelectors(List.of());
             configurer.setPermissionHandling(PermissionHandling.IGNORE);
-        }));
+        });
+        config.applyOn(unarchiver);
         unarchiver.setSourceFile(source.toFile());
-
 
         assertThat(unarchiver.getSourceFile()).isEqualTo(source.toFile());
         assertThat(unarchiver.getDestDirectory()).isEqualTo(destination.toFile());

@@ -17,11 +17,7 @@
 
 package org.codehaus.plexus.archivers.provider;
 
-import java.util.function.Consumer;
-
 import org.codehaus.plexus.archiver.UnArchiver;
-import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
-import org.codehaus.plexus.archivers.config.UnArchiverConfigurer;
 
 /**
  * Service provider for a named archive extraction format.
@@ -32,5 +28,5 @@ public sealed interface UnArchiverProvider permits AbstractUnArchiverProvider {
 
     String getName();
 
-    UnArchiver newUnArchiver(UnArchiverConfiguration configuration);
+    UnArchiver newUnArchiver();
 }

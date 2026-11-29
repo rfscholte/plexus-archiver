@@ -64,9 +64,4 @@ public interface UnArchiverConfiguration {
             applier.apply(Objects.requireNonNull(unarchiver, "unarchiver"));
         }
     }
-    
-    @FunctionalInterface
-    interface UnArchiverApplier {
-        void apply(UnArchiver archiver);
-    }
 }
