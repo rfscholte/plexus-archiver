@@ -297,10 +297,12 @@ class ServiceLoaderArchiverManagerIT {
         Path sourceArchive = Path.of("src/test/resources/test.zip").toAbsolutePath();
         Path repackagedArchive = tempDirectory.resolve("repacked.zip");
 
-        manager.getArchiverFactory("zip").create(
-                ArchiverConfiguration.config(settings ->
-                        settings.addResource(ResourceScan.fromArchive(sourceArchive), emit -> {})))
-        		.createArchive(repackagedArchive);
+        Archiver archiver = manager.getArchiverFactory("zip").create();
+		ArchiverConfiguration config = ArchiverConfiguration.config(settings ->
+                settings.addResource(ResourceScan.fromArchive(sourceArchive), emit -> {}));
+		config.applyOn(archiver);
+		archiver.setDestFile(repackagedArchive.toFile());
+		archiver.createArchive();
 
         try (ZipFile zipFile = new ZipFile(repackagedArchive.toFile())) {
             assertThat(zipFile.stream().map(ZipEntry::getName))

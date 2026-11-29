@@ -30,20 +30,4 @@ class ServiceLoaderArchiverFactory implements ArchiverFactory {
 		}
 		return archiver;
 	}
-	
-	@Override
-    public ArchiveCreator create(ArchiverConfiguration configuration) {
-		Archiver archiver = provider.newArchiver();
-
-    	return path -> {
-    		archiver.setDestFile(path.toFile());
-    		if(archiver instanceof AbstractArchiver aa) {
-    			aa.setResourceCollectionRegistry(new DefaultResourceCollectionRegistry(resourceCollectionFactories));
-    		}
-    		
-    		configuration.applyOn(archiver);
-    		
-    		archiver.createArchive();
-    	};
-    }
 }

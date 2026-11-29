@@ -4,6 +4,8 @@ import java.util.Objects;
 
 import javax.annotation.Nonnull;
 
+import org.codehaus.plexus.archiver.Archiver;
+import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archiver.manager.FileNames;
 import org.codehaus.plexus.archiver.manager.ServiceLoaderArchiverManager;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
@@ -27,9 +29,10 @@ public final class Archivers {
 			Objects.requireNonNull(destFile, "destFile");
 			String format = FileNames.getFileExtension(destFile);
 
-			manager.getArchiverFactory(format)
-				.create(configuration)
-				.createArchive(destFile);
+			Archiver archiver = manager.getArchiver(format);
+			configuration.applyOn(archiver);
+			archiver.setDestFile(destFile.toFile());
+			archiver.createArchive();
 		};
 	}
 
@@ -47,9 +50,10 @@ public final class Archivers {
 			Objects.requireNonNull(srcFile, "srcFile");
 			String format = FileNames.getFileExtension(srcFile);
 
-			manager.getUnArchiverFactory(format)
-				.create(configuration)
-				.extractArchive(srcFile);
+			UnArchiver unArchiver =  manager.getUnArchiver(format);
+            configuration.applyOn(unArchiver);
+            unArchiver.setSourceFile(srcFile.toFile());
+            unArchiver.extract();
 		};
 	}
 }
