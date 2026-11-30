@@ -47,21 +47,27 @@ public final class Archivers {
 	 *
 	 * @since 5.0.0
 	 */
-	@Nonnull
 	public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration) {
+		return createUnArchiver(configuration, ServiceLoader.load(UnArchiverProvider.class));
+	}
+	
+	@Nonnull
+	public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration, ServiceLoader<UnArchiverProvider> providers) {
 		Objects.requireNonNull(configuration, "configuration");
-		Map<String, UnArchiverProvider> providers = StreamSupport
-	            .stream(ServiceLoader.load(UnArchiverProvider.class).spliterator(), false)
-	            .collect(Collectors.toMap(UnArchiverProvider::getName, p -> p));
+		Objects.requireNonNull(providers, "providers");
+
 		
 		return srcFile -> {
 			Objects.requireNonNull(srcFile, "srcFile");
 			String format = FileNames.getFileExtension(srcFile);
-			UnArchiverProvider provider = providers.get(format);
-	        if (provider == null) {
-	            throw new NoSuchArchiverException(format); // check ctor; it's checked, so wrap as needed
-	        }
-	        UnArchiver unArchiver = provider.newUnArchiver();
+			
+			UnArchiverProvider provider = providers.stream()
+		                .map(ServiceLoader.Provider::get)
+		                .filter(p -> p.getName().equals(format))
+		                .findFirst()
+		                .orElseThrow(() -> new NoSuchArchiverException(format));
+
+			UnArchiver unArchiver = provider.newUnArchiver();
 	        configuration.applier(provider.descriptor()).apply(unArchiver);
             unArchiver.setSourceFile(srcFile.toFile());
             unArchiver.extract();
