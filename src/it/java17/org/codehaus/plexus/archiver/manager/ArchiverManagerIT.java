@@ -41,7 +41,7 @@ class ArchiverManagerIT {
 
 	    ArchiveExtractor extractor = Archivers.createUnArchiver(
 	            UnArchiverConfiguration.config(settings -> {
-	                settings.setDestinationDirectory(destination);
+	                settings.setDestination(destination);
 	            }));
 
 	    extractor.extractArchive(archive);

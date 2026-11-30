@@ -35,15 +35,15 @@ import org.codehaus.plexus.components.io.fileselectors.FileSelector;
  */
 final class DefaultUnArchiverSettings implements UnArchiverSettings {
 
-	private Optional<Path> destinationDirectory = Optional.empty();
+	private Optional<Path> destination = Optional.empty();
 	private Optional<ExistingFileHandling> existingFileHandling = Optional.empty();
 	private Optional<List<FileMapper>> fileMappers = Optional.empty();
 	private Optional<List<FileSelector>> fileSelectors = Optional.empty();
 	private Optional<PermissionHandling> permissionHandling = Optional.empty();
 	
 	@Override
-    public void setDestinationDirectory(Path destinationDirectory) {
-		this.destinationDirectory = Optional.of(destinationDirectory);
+    public void setDestination(Path destination) {
+		this.destination = Optional.of(destination);
     }
 
     @Override
@@ -68,7 +68,7 @@ final class DefaultUnArchiverSettings implements UnArchiverSettings {
     
     UnArchiverApplier apply(UnArchiverProviderDescriptor descriptor) {
     	return unarchiver -> {
-        	destinationDirectory.map(Path::toFile).ifPresent(p -> {
+        	destination.map(Path::toFile).ifPresent(p -> {
         		if(descriptor.destination() == Destination.FILE) {
         			unarchiver.setDestFile(p);
         		} else if(descriptor.destination() == Destination.DIRECTORY) {

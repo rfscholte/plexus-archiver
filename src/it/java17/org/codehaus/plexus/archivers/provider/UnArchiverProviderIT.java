@@ -47,7 +47,7 @@ class UnArchiverProviderIT {
         
         UnArchiverConfiguration config = UnArchiverConfiguration.config(
         		configurer -> {
-            configurer.setDestinationDirectory(destination);
+            configurer.setDestination(destination);
             configurer.setExistingFileHandling(ExistingFileHandling.KEEP_NEWER);
             configurer.setFileMappers(List.of());
             configurer.setFileSelectors(List.of());

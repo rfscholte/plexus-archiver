@@ -8,7 +8,7 @@ import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 
 public interface UnArchiverSettings {
 	
-    void setDestinationDirectory(Path destinationDirectory);
+    void setDestination(Path destinationDirectory);
 
     void setExistingFileHandling(ExistingFileHandling existingFileHandling);
 

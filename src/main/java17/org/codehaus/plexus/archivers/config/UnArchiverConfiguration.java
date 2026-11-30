@@ -36,12 +36,10 @@ public interface UnArchiverConfiguration {
      * @return immutable configuration object
      */
     public static ConfiguredConfiguration config(UnArchiverConfigurer configurer) {
-        Objects.requireNonNull(configurer, "configurer");
-        
-        DefaultUnArchiverSettings settings = new DefaultUnArchiverSettings();
+    	DefaultUnArchiverSettings settings = new DefaultUnArchiverSettings();
         configurer.configure(settings);
         
-        return new ConfiguredConfigurationImpl(settings);
+    	return descriptor -> settings.apply(descriptor);
     }
 
     /**
@@ -49,20 +47,6 @@ public interface UnArchiverConfiguration {
      */
     UnArchiverApplier applier(UnArchiverProviderDescriptor descriptor);
     
-    interface ConfiguredConfiguration extends UnArchiverConfiguration {
-    	
-    }
-    
-    final class ConfiguredConfigurationImpl implements ConfiguredConfiguration {
-        private final DefaultUnArchiverSettings settings;
-
-        private ConfiguredConfigurationImpl(DefaultUnArchiverSettings settings) {
-            this.settings = Objects.requireNonNull(settings, "settings");
-        }
-
-        @Override
-        public UnArchiverApplier applier(UnArchiverProviderDescriptor descriptor) {
-        	return settings.apply(descriptor);
-        }
+    interface ConfiguredConfiguration extends UnArchiverConfiguration {    	
     }
 }
