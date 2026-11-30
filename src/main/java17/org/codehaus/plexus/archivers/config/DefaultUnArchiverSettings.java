@@ -23,6 +23,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 import org.codehaus.plexus.archiver.UnArchiver;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Destination;
 import org.codehaus.plexus.components.io.filemappers.FileMapper;
 import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 
@@ -64,12 +66,21 @@ final class DefaultUnArchiverSettings implements UnArchiverSettings {
     	this.permissionHandling = Optional.of(permissionHandling);
     }
     
-    void apply(UnArchiver unarchiver) {
-    	destinationDirectory.map(Path::toFile).ifPresent(unarchiver::setDestDirectory);
-    	existingFileHandling.map(h -> h == ExistingFileHandling.OVERWRITE).ifPresent(unarchiver::setOverwrite);
-    	fileMappers.ifPresent(l -> unarchiver.setFileMappers(List.copyOf(l).toArray(FileMapper[]::new)));
-    	fileSelectors.ifPresent(l -> unarchiver.setFileSelectors(List.copyOf(l).toArray(FileSelector[]::new)));
-    	permissionHandling.map(h -> h == PermissionHandling.IGNORE).ifPresent(unarchiver::setIgnorePermissions);
-
+    UnArchiverApplier apply(UnArchiverProviderDescriptor descriptor) {
+    	return unarchiver -> {
+        	destinationDirectory.map(Path::toFile).ifPresent(p -> {
+        		if(descriptor.destination() == Destination.FILE) {
+        			unarchiver.setDestFile(p);
+        		} else if(descriptor.destination() == Destination.DIRECTORY) {
+        			unarchiver.setDestDirectory(p);       			
+        		} else {
+        			throw new IncompatibleClassChangeError();
+        		}
+        	});
+        	existingFileHandling.map(h -> h == ExistingFileHandling.OVERWRITE).ifPresent(unarchiver::setOverwrite);
+        	fileMappers.ifPresent(l -> unarchiver.setFileMappers(List.copyOf(l).toArray(FileMapper[]::new)));
+        	fileSelectors.ifPresent(l -> unarchiver.setFileSelectors(List.copyOf(l).toArray(FileSelector[]::new)));
+        	permissionHandling.map(h -> h == PermissionHandling.IGNORE).ifPresent(unarchiver::setIgnorePermissions);
+    	};
     }
 }

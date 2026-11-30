@@ -1,15 +1,21 @@
 package org.codehaus.plexus.archivers;
 
+import java.util.Map;
 import java.util.Objects;
+import java.util.ServiceLoader;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import javax.annotation.Nonnull;
 
 import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archiver.manager.FileNames;
+import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
 import org.codehaus.plexus.archiver.manager.ServiceLoaderArchiverManager;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
 import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
+import org.codehaus.plexus.archivers.provider.UnArchiverProvider;
 
 public final class Archivers {
 
@@ -44,14 +50,19 @@ public final class Archivers {
 	@Nonnull
 	public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration) {
 		Objects.requireNonNull(configuration, "configuration");
-		ServiceLoaderArchiverManager manager = new ServiceLoaderArchiverManager();
+		Map<String, UnArchiverProvider> providers = StreamSupport
+	            .stream(ServiceLoader.load(UnArchiverProvider.class).spliterator(), false)
+	            .collect(Collectors.toMap(UnArchiverProvider::getName, p -> p));
 		
 		return srcFile -> {
 			Objects.requireNonNull(srcFile, "srcFile");
 			String format = FileNames.getFileExtension(srcFile);
-
-			UnArchiver unArchiver =  manager.getUnArchiver(format);
-            configuration.applyOn(unArchiver);
+			UnArchiverProvider provider = providers.get(format);
+	        if (provider == null) {
+	            throw new NoSuchArchiverException(format); // check ctor; it's checked, so wrap as needed
+	        }
+	        UnArchiver unArchiver = provider.newUnArchiver();
+	        configuration.applier(provider.descriptor()).apply(unArchiver);
             unArchiver.setSourceFile(srcFile.toFile());
             unArchiver.extract();
 		};

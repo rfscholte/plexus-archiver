@@ -9,6 +9,7 @@ import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration.ArchiverApplier;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration.ConfiguredConfiguration;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration.FinalizedConfigurationImpl;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor;
 
 /**
  * Public configuration object for creating/configuring an {@link UnArchiver}.
@@ -36,32 +37,32 @@ public interface UnArchiverConfiguration {
      */
     public static ConfiguredConfiguration config(UnArchiverConfigurer configurer) {
         Objects.requireNonNull(configurer, "configurer");
-        return new ConfiguredConfigurationImpl(unarchiver -> {
-        	DefaultUnArchiverSettings settings = new DefaultUnArchiverSettings();
-            configurer.configure(settings);
-            settings.apply(unarchiver);
-        });
+        
+        DefaultUnArchiverSettings settings = new DefaultUnArchiverSettings();
+        configurer.configure(settings);
+        
+        return new ConfiguredConfigurationImpl(settings);
     }
 
     /**
      * Package-private: only execution wiring in this package should call this.
      */
-    void applyOn(UnArchiver unarchiver);
+    UnArchiverApplier applier(UnArchiverProviderDescriptor descriptor);
     
     interface ConfiguredConfiguration extends UnArchiverConfiguration {
     	
     }
     
     final class ConfiguredConfigurationImpl implements ConfiguredConfiguration {
-        private final UnArchiverApplier applier;
+        private final DefaultUnArchiverSettings settings;
 
-        private ConfiguredConfigurationImpl(UnArchiverApplier applier) {
-            this.applier = Objects.requireNonNull(applier, "applier");
+        private ConfiguredConfigurationImpl(DefaultUnArchiverSettings settings) {
+            this.settings = Objects.requireNonNull(settings, "settings");
         }
 
         @Override
-        public void applyOn(UnArchiver unarchiver) {
-            applier.apply(Objects.requireNonNull(unarchiver, "unarchiver"));
+        public UnArchiverApplier applier(UnArchiverProviderDescriptor descriptor) {
+        	return settings.apply(descriptor);
         }
     }
 }
