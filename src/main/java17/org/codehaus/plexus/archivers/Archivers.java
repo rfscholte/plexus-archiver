@@ -12,9 +12,9 @@ import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archiver.manager.FileNames;
 import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
-import org.codehaus.plexus.archiver.manager.ServiceLoaderArchiverManager;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
 import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
+import org.codehaus.plexus.archivers.provider.ArchiverProvider;
 import org.codehaus.plexus.archivers.provider.UnArchiverProvider;
 
 public final class Archivers {
@@ -28,14 +28,24 @@ public final class Archivers {
 	 */
 	@Nonnull
 	public static ArchiveCreator createArchiver(ArchiverConfiguration configuration) {
+		return createArchiver(configuration, ServiceLoader.load(ArchiverProvider.class));
+	}
+
+	public static ArchiveCreator createArchiver(ArchiverConfiguration configuration, ServiceLoader<ArchiverProvider> providers) {
 		Objects.requireNonNull(configuration, "configuration");
-		ServiceLoaderArchiverManager manager = new ServiceLoaderArchiverManager();
+		Objects.requireNonNull(providers, "providers");
 		
 		return destFile ->  {
 			Objects.requireNonNull(destFile, "destFile");
 			String format = FileNames.getFileExtension(destFile);
 
-			Archiver archiver = manager.getArchiver(format);
+			ArchiverProvider provider = providers.stream()
+	                .map(ServiceLoader.Provider::get)
+	                .filter(p -> p.getName().equals(format))
+	                .findFirst()
+	                .orElseThrow(() -> new NoSuchArchiverException(format));
+			
+			Archiver archiver = provider.newArchiver();
 			configuration.applyOn(archiver);
 			archiver.setDestFile(destFile.toFile());
 			archiver.createArchive();
