@@ -7,5 +7,5 @@ import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
 
 public interface ArchiveCreator {
 
-	void createArchive(Path destinationFile) throws NoSuchArchiverException, IOException;
+    void createArchive(Path destinationFile) throws NoSuchArchiverException, IOException;
 }

@@ -17,12 +17,7 @@
 
 package org.codehaus.plexus.archivers.provider;
 
-import java.util.Objects;
-import java.util.function.Consumer;
-
 import org.codehaus.plexus.archiver.UnArchiver;
-import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
-import org.codehaus.plexus.archivers.config.UnArchiverConfigurer;
 
 /**
  * Base implementation that keeps unconfigured unarchiver creation internal to service providers.
@@ -35,13 +30,13 @@ public abstract non-sealed class AbstractUnArchiverProvider implements UnArchive
 
     @Override
     public final UnArchiver newUnArchiver() {
-    	return createUnarchiver();
+        return createUnarchiver();
     }
-    
+
     protected abstract UnArchiverProviderDescriptor createDescriptor();
 
     @Override
     public final UnArchiverProviderDescriptor descriptor() {
-    	return createDescriptor();
+        return createDescriptor();
     }
 }

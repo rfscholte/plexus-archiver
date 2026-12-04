@@ -43,9 +43,9 @@ public interface ArchiverConfiguration {
     static ConfiguredConfiguration config(ArchiverConfigurer configurer) {
         Objects.requireNonNull(configurer, "configurer");
         return new ConfiguredConfigurationImpl(archiver -> {
-        		DefaultArchiverSettings settings = new DefaultArchiverSettings();
-                configurer.configure(settings);
-                settings.apply(archiver);
+            DefaultArchiverSettings settings = new DefaultArchiverSettings();
+            configurer.configure(settings);
+            settings.apply(archiver);
         });
     }
 
@@ -80,7 +80,7 @@ public interface ArchiverConfiguration {
         public ConfiguredConfiguration config(ArchiverConfigurer configurer) {
             Objects.requireNonNull(configurer, "configurer");
             return new ConfiguredConfigurationImpl(archiver -> {
-            	DefaultReproducibleBuildSettings rbSettings = new DefaultReproducibleBuildSettings();
+                DefaultReproducibleBuildSettings rbSettings = new DefaultReproducibleBuildSettings();
                 reproducibleConfigurer.configure(rbSettings);
                 rbSettings.apply(archiver);
 
@@ -133,7 +133,8 @@ public interface ArchiverConfiguration {
         private final ArchiverApplier applier;
         private final List<ArchiverFinalizationPolicy> finalizationPolicies;
 
-        private FinalizedConfigurationImpl(ArchiverApplier applier, List<ArchiverFinalizationPolicy> finalizationPolicies) {
+        private FinalizedConfigurationImpl(
+                ArchiverApplier applier, List<ArchiverFinalizationPolicy> finalizationPolicies) {
             this.applier = Objects.requireNonNull(applier, "applier");
             this.finalizationPolicies = Objects.requireNonNull(finalizationPolicies, "finalizationPolicy");
         }
@@ -142,18 +143,18 @@ public interface ArchiverConfiguration {
         public void applyOn(Archiver archiver) {
             Objects.requireNonNull(archiver, "archiver");
             applier.apply(archiver);
-            for(ArchiverFinalizationPolicy policy : finalizationPolicies) {
+            for (ArchiverFinalizationPolicy policy : finalizationPolicies) {
                 applyFinalizationPolicy(archiver, policy);
             }
         }
 
         private static void applyFinalizationPolicy(Archiver archiver, ArchiverFinalizationPolicy policy) {
-        	if (policy instanceof DotFileDirectoryFinalizationPolicy dot) {
+            if (policy instanceof DotFileDirectoryFinalizationPolicy dot) {
                 archiver.setDotFileDirectory(dot.directory().toFile());
                 return;
             }
-            throw new IncompatibleClassChangeError(
-                    "Unsupported ArchiverFinalizationPolicy implementation: " + policy.getClass().getName());
+            throw new IncompatibleClassChangeError("Unsupported ArchiverFinalizationPolicy implementation: "
+                    + policy.getClass().getName());
         }
     }
 

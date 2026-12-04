@@ -1,14 +1,7 @@
 package org.codehaus.plexus.archivers.config;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.function.Consumer;
-
-import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.UnArchiver;
-import org.codehaus.plexus.archivers.config.ArchiverConfiguration.ArchiverApplier;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration.ConfiguredConfiguration;
-import org.codehaus.plexus.archivers.config.ArchiverConfiguration.FinalizedConfigurationImpl;
 import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor;
 
 /**
@@ -36,17 +29,16 @@ public interface UnArchiverConfiguration {
      * @return immutable configuration object
      */
     public static ConfiguredConfiguration config(UnArchiverConfigurer configurer) {
-    	DefaultUnArchiverSettings settings = new DefaultUnArchiverSettings();
+        DefaultUnArchiverSettings settings = new DefaultUnArchiverSettings();
         configurer.configure(settings);
-        
-    	return descriptor -> settings.apply(descriptor);
+
+        return descriptor -> settings.apply(descriptor);
     }
 
     /**
      * Package-private: only execution wiring in this package should call this.
      */
     UnArchiverApplier applier(UnArchiverProviderDescriptor descriptor);
-    
-    interface ConfiguredConfiguration extends UnArchiverConfiguration {    	
-    }
+
+    interface ConfiguredConfiguration extends UnArchiverConfiguration {}
 }

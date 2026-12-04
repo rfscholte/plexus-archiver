@@ -8,39 +8,39 @@ import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 
 final class DefaultArchiveResourceScan implements ResourceScan.ArchiveScan {
 
-	private final Path archive;
-	private ArchiveEntryMatcher matcher = entry -> true;
+    private final Path archive;
+    private ArchiveEntryMatcher matcher = entry -> true;
 
-	DefaultArchiveResourceScan(Path archive) {
-		this.archive = Objects.requireNonNull(archive, "archive");
-	}
+    DefaultArchiveResourceScan(Path archive) {
+        this.archive = Objects.requireNonNull(archive, "archive");
+    }
 
-	@Override
-	public DefaultArchiveResourceScan matcher(ArchiveEntryMatcher matcher) {
-		this.matcher = Objects.requireNonNull(matcher, "matcher");
-		return this;
-	}
+    @Override
+    public DefaultArchiveResourceScan matcher(ArchiveEntryMatcher matcher) {
+        this.matcher = Objects.requireNonNull(matcher, "matcher");
+        return this;
+    }
 
-	@Override
-	public Path archive() {
-		return archive;
-	}
+    @Override
+    public Path archive() {
+        return archive;
+    }
 
-	ArchiveEntryMatcher matcher() {
-		return matcher;
-	}
+    ArchiveEntryMatcher matcher() {
+        return matcher;
+    }
 
-	DefaultArchivedFileSet toArchivedFileSet() {
-		DefaultArchivedFileSet fileSet = new DefaultArchivedFileSet(archive.toFile());
+    DefaultArchivedFileSet toArchivedFileSet() {
+        DefaultArchivedFileSet fileSet = new DefaultArchivedFileSet(archive.toFile());
 
-		// Exclusions are evaluated by the matcher, including any standard exclusions.
-		// Disable legacy exclusions so they cannot override the matcher's result.
-		fileSet.usingDefaultExcludes(false);
+        // Exclusions are evaluated by the matcher, including any standard exclusions.
+        // Disable legacy exclusions so they cannot override the matcher's result.
+        fileSet.usingDefaultExcludes(false);
 
-		ArchiveEntryMatcher entryMatcher = matcher;
-		fileSet.setFileSelectors(
-				new FileSelector[] { fileInfo -> entryMatcher.matches(new FileInfoArchiveEntry(fileInfo)) });
+        ArchiveEntryMatcher entryMatcher = matcher;
+        fileSet.setFileSelectors(
+                new FileSelector[] {fileInfo -> entryMatcher.matches(new FileInfoArchiveEntry(fileInfo))});
 
-		return fileSet;
-	}
+        return fileSet;
+    }
 }

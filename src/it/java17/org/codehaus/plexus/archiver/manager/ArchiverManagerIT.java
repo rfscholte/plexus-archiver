@@ -17,37 +17,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ArchiverManagerIT {
 
-	@Test
-	void configuredLookupsCreateAndExtractArchive(@TempDir Path tempDirectory)
-	        throws Exception {
-	    Path source = Files.createDirectory(tempDirectory.resolve("source"));
-	    Files.writeString(source.resolve("message.txt"), "hello");
+    @Test
+    void configuredLookupsCreateAndExtractArchive(@TempDir Path tempDirectory) throws Exception {
+        Path source = Files.createDirectory(tempDirectory.resolve("source"));
+        Files.writeString(source.resolve("message.txt"), "hello");
 
-	    Path archive = tempDirectory.resolve("archive.zip");
-	    Path destination = Files.createDirectory(tempDirectory.resolve("extracted"));
+        Path archive = tempDirectory.resolve("archive.zip");
+        Path destination = Files.createDirectory(tempDirectory.resolve("extracted"));
 
-	    ArchiveCreator creator = Archivers.createArchiver(
-	            ArchiverConfiguration.config(settings -> {
-	                settings.addResource(
-	                        ResourceScan.fromDirectory(source),
-	                        emit -> emit.setPrefix("content/"));
-	            }));
+        ArchiveCreator creator = Archivers.createArchiver(ArchiverConfiguration.config(settings -> {
+            settings.addResource(ResourceScan.fromDirectory(source), emit -> emit.setPrefix("content/"));
+        }));
 
-	    creator.createArchive(archive);
+        creator.createArchive(archive);
 
-	    try (ZipFile zip = new ZipFile(archive.toFile())) {
-	        assertThat(zip.getEntry("content/message.txt")).isNotNull();
-	    }
+        try (ZipFile zip = new ZipFile(archive.toFile())) {
+            assertThat(zip.getEntry("content/message.txt")).isNotNull();
+        }
 
-	    ArchiveExtractor extractor = Archivers.createUnArchiver(
-	            UnArchiverConfiguration.config(settings -> {
-	                settings.setDestination(destination);
-	            }));
+        ArchiveExtractor extractor = Archivers.createUnArchiver(UnArchiverConfiguration.config(settings -> {
+            settings.setDestination(destination);
+        }));
 
-	    extractor.extractArchive(archive);
+        extractor.extractArchive(archive);
 
-	    assertThat(Files.readString(destination.resolve("content/message.txt")))
-	            .isEqualTo("hello");
-	}
-
+        assertThat(Files.readString(destination.resolve("content/message.txt"))).isEqualTo("hello");
+    }
 }

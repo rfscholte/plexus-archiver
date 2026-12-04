@@ -1,7 +1,5 @@
 package org.codehaus.plexus.archivers.config;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -23,6 +21,8 @@ import org.codehaus.plexus.archiver.zip.ZipArchiver;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 /**
  * Integration tests for ReproducibleBuildConfigurer.
  */
@@ -41,20 +41,19 @@ class ReproducibleBuildConfigurerIT {
         FileTime ts = FileTime.from(Instant.parse("2020-01-01T00:00:00Z"));
 
         Archiver archiver = new ZipArchiver();
-        
-        ArchiverConfiguration configuration = ArchiverConfiguration
-        		.reproducible(rb -> {
-        	        rb.setOverrideLastModifiedTime(ts);
-        	        rb.setFilenameComparator(String::compareTo);
-        	        rb.setOverrideUid(0);
-        	        rb.setOverrideUserName("root");
-        	        rb.setOverrideGid(0);
-        	        rb.setOverrideGroupName("root");
-        		})
-        		.config(as -> {
-        	        as.addResource(ResourceScan.fromDirectory(sourceDir), emit -> emit.setPrefix("root/"));
-        		});
-        
+
+        ArchiverConfiguration configuration = ArchiverConfiguration.reproducible(rb -> {
+                    rb.setOverrideLastModifiedTime(ts);
+                    rb.setFilenameComparator(String::compareTo);
+                    rb.setOverrideUid(0);
+                    rb.setOverrideUserName("root");
+                    rb.setOverrideGid(0);
+                    rb.setOverrideGroupName("root");
+                })
+                .config(as -> {
+                    as.addResource(ResourceScan.fromDirectory(sourceDir), emit -> emit.setPrefix("root/"));
+                });
+
         configuration.applyOn(archiver);
 
         archiver.setDestFile(archivePath.toFile());
@@ -70,7 +69,7 @@ class ReproducibleBuildConfigurerIT {
 
             // Verify timestamp was normalized for all file entries
             LocalDateTime expectedZipTime = LocalDateTime.ofInstant(ts.toInstant(), ZoneOffset.UTC);
-            
+
             for (String entryName : List.of("root/a.txt", "root/b.txt", "root/sub/c.txt")) {
                 ZipEntry entry = zip.getEntry(entryName);
                 assertThat(entry).isNotNull();
@@ -78,8 +77,7 @@ class ReproducibleBuildConfigurerIT {
             }
 
             // Verify deterministic central-directory order from comparator
-            assertThat(entryOrder(zip))
-                    .containsSubsequence("root/a.txt", "root/b.txt", "root/sub/c.txt");
+            assertThat(entryOrder(zip)).containsSubsequence("root/a.txt", "root/b.txt", "root/sub/c.txt");
         }
     }
 
@@ -139,21 +137,20 @@ class ReproducibleBuildConfigurerIT {
 
     private static void createReproducibleZip(Path sourceDir, Path archivePath, FileTime ts) throws Exception {
         Archiver archiver = new ZipArchiver();
-        
-        ArchiverConfiguration configuration = ArchiverConfiguration
-        		.reproducible(rb -> {
+
+        ArchiverConfiguration configuration = ArchiverConfiguration.reproducible(rb -> {
                     rb.setOverrideLastModifiedTime(ts);
                     rb.setFilenameComparator(String::compareTo);
                     rb.setOverrideUid(0);
                     rb.setOverrideUserName("root");
                     rb.setOverrideGid(0);
                     rb.setOverrideGroupName("root");
-        		})
-        		.config(as -> {
-        	        as.addResource(ResourceScan.fromDirectory(sourceDir), emit -> {});
-        		});
+                })
+                .config(as -> {
+                    as.addResource(ResourceScan.fromDirectory(sourceDir), emit -> {});
+                });
         configuration.applyOn(archiver);
-        
+
         archiver.setDestFile(archivePath.toFile());
         archiver.createArchive();
     }

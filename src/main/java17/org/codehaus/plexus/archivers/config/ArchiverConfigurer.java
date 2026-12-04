@@ -24,6 +24,6 @@ package org.codehaus.plexus.archivers.config;
  */
 @FunctionalInterface
 public interface ArchiverConfigurer {
-	
-	void configure(ArchiverSettings settings);
+
+    void configure(ArchiverSettings settings);
 }

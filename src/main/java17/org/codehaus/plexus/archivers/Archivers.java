@@ -1,13 +1,10 @@
 package org.codehaus.plexus.archivers;
 
+import javax.annotation.Nonnull;
+
 import java.io.IOException;
-import java.util.Map;
 import java.util.Objects;
 import java.util.ServiceLoader;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
-
-import javax.annotation.Nonnull;
 
 import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.ArchiverException;
@@ -23,73 +20,75 @@ public final class Archivers {
 
     private Archivers() {}
 
-	/**
-	 * Returns an archiver factory selected from the file extension.
-	 *
-	 * @since 5.0.0
-	 */
-	@Nonnull
-	public static ArchiveCreator createArchiver(ArchiverConfiguration configuration) {
-		return createArchiver(configuration, ServiceLoader.load(ArchiverProvider.class));
-	}
+    /**
+     * Returns an archiver factory selected from the file extension.
+     *
+     * @since 5.0.0
+     */
+    @Nonnull
+    public static ArchiveCreator createArchiver(ArchiverConfiguration configuration) {
+        return createArchiver(configuration, ServiceLoader.load(ArchiverProvider.class));
+    }
 
-	public static ArchiveCreator createArchiver(ArchiverConfiguration configuration, ServiceLoader<ArchiverProvider> providers) {
-		Objects.requireNonNull(configuration, "configuration");
-		Objects.requireNonNull(providers, "providers");
-		
-		return destFile ->  {
-			Objects.requireNonNull(destFile, "destFile");
-			String format = FileNames.getFileExtension(destFile);
+    public static ArchiveCreator createArchiver(
+            ArchiverConfiguration configuration, ServiceLoader<ArchiverProvider> providers) {
+        Objects.requireNonNull(configuration, "configuration");
+        Objects.requireNonNull(providers, "providers");
 
-			ArchiverProvider provider = providers.stream()
-	                .map(ServiceLoader.Provider::get)
-	                .filter(p -> p.getName().equals(format))
-	                .findFirst()
-	                .orElseThrow(() -> new NoSuchArchiverException(format));
-			
-			Archiver archiver = provider.newArchiver();
-			configuration.applyOn(archiver);
-			archiver.setDestFile(destFile.toFile());
-			archiver.createArchive();
-		};
-	}
+        return destFile -> {
+            Objects.requireNonNull(destFile, "destFile");
+            String format = FileNames.getFileExtension(destFile);
 
-	/**
-	 * Returns an unarchiver factory selected from the file extension.
-	 *
-	 * @since 5.0.0
-	 */
-	public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration) {
-		return createUnArchiver(configuration, ServiceLoader.load(UnArchiverProvider.class));
-	}
-	
-	@Nonnull
-	public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration, ServiceLoader<UnArchiverProvider> providers) {
-		Objects.requireNonNull(configuration, "configuration");
-		Objects.requireNonNull(providers, "providers");
-		
-		return srcFile -> {
-			Objects.requireNonNull(srcFile, "srcFile");
-			String format = FileNames.getFileExtension(srcFile);
-			
-			UnArchiverProvider provider = providers.stream()
-		                .map(ServiceLoader.Provider::get)
-		                .filter(p -> p.getName().equals(format))
-		                .findFirst()
-		                .orElseThrow(() -> new NoSuchArchiverException(format));
+            ArchiverProvider provider = providers.stream()
+                    .map(ServiceLoader.Provider::get)
+                    .filter(p -> p.getName().equals(format))
+                    .findFirst()
+                    .orElseThrow(() -> new NoSuchArchiverException(format));
 
-			UnArchiver unArchiver = provider.newUnArchiver();
-	        configuration.applier(provider.descriptor()).apply(unArchiver);
+            Archiver archiver = provider.newArchiver();
+            configuration.applyOn(archiver);
+            archiver.setDestFile(destFile.toFile());
+            archiver.createArchive();
+        };
+    }
+
+    /**
+     * Returns an unarchiver factory selected from the file extension.
+     *
+     * @since 5.0.0
+     */
+    public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration) {
+        return createUnArchiver(configuration, ServiceLoader.load(UnArchiverProvider.class));
+    }
+
+    @Nonnull
+    public static ArchiveExtractor createUnArchiver(
+            UnArchiverConfiguration configuration, ServiceLoader<UnArchiverProvider> providers) {
+        Objects.requireNonNull(configuration, "configuration");
+        Objects.requireNonNull(providers, "providers");
+
+        return srcFile -> {
+            Objects.requireNonNull(srcFile, "srcFile");
+            String format = FileNames.getFileExtension(srcFile);
+
+            UnArchiverProvider provider = providers.stream()
+                    .map(ServiceLoader.Provider::get)
+                    .filter(p -> p.getName().equals(format))
+                    .findFirst()
+                    .orElseThrow(() -> new NoSuchArchiverException(format));
+
+            UnArchiver unArchiver = provider.newUnArchiver();
+            configuration.applier(provider.descriptor()).apply(unArchiver);
             unArchiver.setSourceFile(srcFile.toFile());
             try {
                 unArchiver.extract();
-            } catch(ArchiverException e) {
-            	// restore from inconsistent behavior between archiver and unarchiver
-            	if(e.getCause() instanceof IOException ioe) {
-            		throw ioe;
-            	}
-            	throw e;
+            } catch (ArchiverException e) {
+                // restore from inconsistent behavior between archiver and unarchiver
+                if (e.getCause() instanceof IOException ioe) {
+                    throw ioe;
+                }
+                throw e;
             }
-		};
-	}
+        };
+    }
 }

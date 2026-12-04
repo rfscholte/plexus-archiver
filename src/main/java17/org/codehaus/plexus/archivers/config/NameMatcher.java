@@ -27,5 +27,4 @@ import java.nio.file.PathMatcher;
  *
  * @since 5.0.0
  */
-public interface NameMatcher extends PathMatcher, ArchiveEntryMatcher {
-}
+public interface NameMatcher extends PathMatcher, ArchiveEntryMatcher {}

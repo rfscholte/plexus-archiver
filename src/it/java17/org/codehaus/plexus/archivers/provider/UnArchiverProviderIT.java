@@ -17,9 +17,7 @@
 
 package org.codehaus.plexus.archivers.provider;
 
-import java.lang.reflect.Modifier;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
 
 import org.codehaus.plexus.archiver.UnArchiver;
@@ -27,9 +25,6 @@ import org.codehaus.plexus.archiver.zip.ZipUnArchiverProvider;
 import org.codehaus.plexus.archivers.config.ExistingFileHandling;
 import org.codehaus.plexus.archivers.config.PermissionHandling;
 import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
-import org.codehaus.plexus.archivers.config.UnArchiverConfigurer;
-import org.codehaus.plexus.archivers.provider.AbstractUnArchiverProvider;
-import org.codehaus.plexus.archivers.provider.UnArchiverProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -44,9 +39,8 @@ class UnArchiverProviderIT {
 
         ZipUnArchiverProvider provider = new ZipUnArchiverProvider();
         UnArchiver unarchiver = provider.newUnArchiver();
-        
-        UnArchiverConfiguration config = UnArchiverConfiguration.config(
-        		configurer -> {
+
+        UnArchiverConfiguration config = UnArchiverConfiguration.config(configurer -> {
             configurer.setDestination(destination);
             configurer.setExistingFileHandling(ExistingFileHandling.KEEP_NEWER);
             configurer.setFileMappers(List.of());

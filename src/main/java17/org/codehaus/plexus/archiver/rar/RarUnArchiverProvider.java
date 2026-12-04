@@ -27,10 +27,10 @@ import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Desti
  */
 public final class RarUnArchiverProvider extends AbstractUnArchiverProvider {
 
-	private final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
-			.destination(Destination.DIRECTORY)
-			.build(); 
-	
+    private final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
+            .destination(Destination.DIRECTORY)
+            .build();
+
     @Override
     public String getName() {
         return "rar";
@@ -40,9 +40,9 @@ public final class RarUnArchiverProvider extends AbstractUnArchiverProvider {
     protected UnArchiver createUnarchiver() {
         return new RarUnArchiver();
     }
-    
+
     @Override
     public UnArchiverProviderDescriptor createDescriptor() {
-    	return descriptor;
+        return descriptor;
     }
 }

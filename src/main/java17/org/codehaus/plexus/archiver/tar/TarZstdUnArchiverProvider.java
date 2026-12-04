@@ -21,15 +21,16 @@ import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archivers.provider.AbstractUnArchiverProvider;
 import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor;
 import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Destination;
+
 /**
  * @since 5.0.0
  */
 public final class TarZstdUnArchiverProvider extends AbstractUnArchiverProvider {
 
-	private final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
-			.destination(Destination.DIRECTORY)
-			.build();
-	
+    private final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
+            .destination(Destination.DIRECTORY)
+            .build();
+
     @Override
     public String getName() {
         return "tar.zst";
@@ -39,9 +40,9 @@ public final class TarZstdUnArchiverProvider extends AbstractUnArchiverProvider 
     protected UnArchiver createUnarchiver() {
         return new TarZstdUnArchiver();
     }
-    
+
     @Override
     public UnArchiverProviderDescriptor createDescriptor() {
-    	return descriptor;
+        return descriptor;
     }
 }

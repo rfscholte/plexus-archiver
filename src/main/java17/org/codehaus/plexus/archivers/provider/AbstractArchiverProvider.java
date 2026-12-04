@@ -17,10 +17,6 @@
 
 package org.codehaus.plexus.archivers.provider;
 
-import java.nio.file.Path;
-import java.util.Objects;
-import java.util.function.Consumer;
-
 import org.codehaus.plexus.archiver.Archiver;
 
 /**

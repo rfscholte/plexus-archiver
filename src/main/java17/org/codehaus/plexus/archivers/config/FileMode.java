@@ -7,8 +7,7 @@ import java.util.Objects;
  *
  * @since 5.0.0
  */
-public sealed interface FileMode
-        permits InheritedFileMode, OverrideFileMode, FallbackFileMode {
+public sealed interface FileMode permits InheritedFileMode, OverrideFileMode, FallbackFileMode {
 
     /**
      * Preserve source permissions when available.

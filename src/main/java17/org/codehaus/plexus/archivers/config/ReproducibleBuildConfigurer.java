@@ -20,5 +20,5 @@ package org.codehaus.plexus.archivers.config;
 @FunctionalInterface
 public interface ReproducibleBuildConfigurer {
 
-	void configure(ReproducibleBuildSettings settings);
+    void configure(ReproducibleBuildSettings settings);
 }

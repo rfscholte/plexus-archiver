@@ -30,7 +30,7 @@ import java.util.Set;
  *
  * @since 5.0.0
  */
-public sealed abstract class FilePermissions permits PosixPermissions, ModePermissions {
+public abstract sealed class FilePermissions permits PosixPermissions, ModePermissions {
 
     FilePermissions() {}
 
@@ -59,7 +59,7 @@ public sealed abstract class FilePermissions permits PosixPermissions, ModePermi
     public static FilePermissions parse(String symbolicPermissions) {
         return new PosixPermissions(PosixFilePermissions.fromString(symbolicPermissions));
     }
-    
+
     /**
      * Creates permissions from a numeric archive mode.
      * <p>
@@ -104,11 +104,10 @@ final class ModePermissions extends FilePermissions {
     final int mode;
 
     public ModePermissions(int mode) {
-    	this.mode = mode;
-	}
-    
+        this.mode = mode;
+    }
+
     int mode() {
-    	return mode;
+        return mode;
     }
 }
-

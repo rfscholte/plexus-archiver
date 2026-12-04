@@ -17,10 +17,10 @@
 package org.codehaus.plexus.archiver.manager;
 
 /**
- * Factory for creating {@link ArchiverManager} instances configured 
- * via ServiceLoader discovery of {@link ArchiverProvider}, 
+ * Factory for creating {@link ArchiverManager} instances configured
+ * via ServiceLoader discovery of {@link ArchiverProvider},
  * {@link UnArchiverProvider}, and {@link PlexusIoResourceCollectionProvider}.
- * 
+ *
  * <p>This is the recommended way to obtain an ArchiverManager for standard
  * usage. For custom implementations, construct them directly.
  *
@@ -28,19 +28,17 @@ package org.codehaus.plexus.archiver.manager;
  */
 public final class ArchiverManagers {
 
-	private ArchiverManagers() {
-	}
-	
-	public static ArchiverManager create() {
-		return new ServiceLoaderArchiverManager();
-	}
-	
-	public static ArchiverManager create(ClassLoader classLoader) {
-		return new ServiceLoaderArchiverManager(classLoader);
-	}
+    private ArchiverManagers() {}
 
-	public static ArchiverManager create(ModuleLayer moduleLayer) {
-		return new ServiceLoaderArchiverManager(moduleLayer);
-	}
+    public static ArchiverManager create() {
+        return new ServiceLoaderArchiverManager();
+    }
 
+    public static ArchiverManager create(ClassLoader classLoader) {
+        return new ServiceLoaderArchiverManager(classLoader);
+    }
+
+    public static ArchiverManager create(ModuleLayer moduleLayer) {
+        return new ServiceLoaderArchiverManager(moduleLayer);
+    }
 }

@@ -3,9 +3,7 @@ package org.codehaus.plexus.archivers.config;
 import java.util.Objects;
 
 public sealed interface PermissionPolicy
-        permits IgnorePermissionPolicy,
-                UmaskPermissionPolicy,
-                EntryModesPermissionPolicy {
+        permits IgnorePermissionPolicy, UmaskPermissionPolicy, EntryModesPermissionPolicy {
 
     PermissionPolicy IGNORE = new IgnorePermissionPolicy();
 
@@ -13,8 +11,7 @@ public sealed interface PermissionPolicy
         return new UmaskPermissionPolicy(mask);
     }
 
-    static PermissionPolicy modes(
-            FileMode files, DirectoryMode directories) {
+    static PermissionPolicy modes(FileMode files, DirectoryMode directories) {
         return new EntryModesPermissionPolicy(files, directories);
     }
 }
@@ -37,11 +34,9 @@ final class EntryModesPermissionPolicy implements PermissionPolicy {
     private final FileMode files;
     private final DirectoryMode directories;
 
-    EntryModesPermissionPolicy(
-            FileMode files, DirectoryMode directories) {
+    EntryModesPermissionPolicy(FileMode files, DirectoryMode directories) {
         this.files = Objects.requireNonNull(files, "files");
-        this.directories =
-                Objects.requireNonNull(directories, "directories");
+        this.directories = Objects.requireNonNull(directories, "directories");
     }
 
     FileMode files() {

@@ -14,8 +14,14 @@ public sealed interface UnArchiverProviderDescriptor permits DefaultUnArchiverPr
     }
 
     sealed interface Destination permits Destination.File, Destination.Directory {
-        final class File implements Destination { File() {} }
-        final class Directory implements Destination { Directory() {} }
+        final class File implements Destination {
+            File() {}
+        }
+
+        final class Directory implements Destination {
+            Directory() {}
+        }
+
         Destination FILE = new File();
         Destination DIRECTORY = new Directory();
     }

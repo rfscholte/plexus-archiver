@@ -27,9 +27,8 @@ import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Desti
  */
 public final class GZipUnArchiverProvider extends AbstractUnArchiverProvider {
 
-	private static final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
-			.destination(Destination.FILE)
-			.build(); 
+    private static final UnArchiverProviderDescriptor descriptor =
+            UnArchiverProviderDescriptor.builder().destination(Destination.FILE).build();
 
     @Override
     public String getName() {
@@ -40,9 +39,9 @@ public final class GZipUnArchiverProvider extends AbstractUnArchiverProvider {
     protected UnArchiver createUnarchiver() {
         return new GZipUnArchiver();
     }
-    
+
     @Override
     public UnArchiverProviderDescriptor createDescriptor() {
-    	return descriptor;
+        return descriptor;
     }
 }

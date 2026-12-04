@@ -27,10 +27,10 @@ import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Desti
  */
 public final class SwcUnArchiverProvider extends AbstractUnArchiverProvider {
 
-	private final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
-			.destination(Destination.DIRECTORY)
-			.build();
-	
+    private final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
+            .destination(Destination.DIRECTORY)
+            .build();
+
     @Override
     public String getName() {
         return "swc";
@@ -40,9 +40,9 @@ public final class SwcUnArchiverProvider extends AbstractUnArchiverProvider {
     protected UnArchiver createUnarchiver() {
         return new SwcUnArchiver();
     }
-    
+
     @Override
     public UnArchiverProviderDescriptor createDescriptor() {
-    	return descriptor;
+        return descriptor;
     }
 }

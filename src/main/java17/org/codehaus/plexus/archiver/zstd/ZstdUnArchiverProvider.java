@@ -27,9 +27,8 @@ import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Desti
  */
 public final class ZstdUnArchiverProvider extends AbstractUnArchiverProvider {
 
-	private static final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
-			.destination(Destination.FILE)
-			.build(); 
+    private static final UnArchiverProviderDescriptor descriptor =
+            UnArchiverProviderDescriptor.builder().destination(Destination.FILE).build();
 
     @Override
     public String getName() {
@@ -41,9 +40,8 @@ public final class ZstdUnArchiverProvider extends AbstractUnArchiverProvider {
         return new ZstdUnArchiver();
     }
 
-	@Override
-	public UnArchiverProviderDescriptor createDescriptor() {
-		return descriptor;
-	}
-    
+    @Override
+    public UnArchiverProviderDescriptor createDescriptor() {
+        return descriptor;
+    }
 }

@@ -1,7 +1,5 @@
 package org.codehaus.plexus.archivers.config;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -15,6 +13,8 @@ import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.zip.ZipArchiver;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests for ResourceEmitConfigurer behavior that is currently supported
@@ -36,16 +36,12 @@ class ResourceEmitConfigurerIT {
         Archiver archiver = new ZipArchiver();
         DefaultArchiverSettings settings = new DefaultArchiverSettings();
 
-        settings.addResource(
-                ResourceScan.fromDirectory(dir1),
-                emit -> emit.setPrefix("first/"));
+        settings.addResource(ResourceScan.fromDirectory(dir1), emit -> emit.setPrefix("first/"));
 
-        settings.addResource(
-                ResourceScan.fromDirectory(dir2),
-                emit -> emit.setPrefix("second/"));
+        settings.addResource(ResourceScan.fromDirectory(dir2), emit -> emit.setPrefix("second/"));
 
         settings.apply(archiver);
-        
+
         archiver.setDestFile(archivePath.toFile());
         archiver.createArchive();
 
@@ -73,20 +69,16 @@ class ResourceEmitConfigurerIT {
         DefaultArchiverSettings settings = new DefaultArchiverSettings();
 
         // First resource: include empty directories
-        settings.addResource(
-                ResourceScan.fromDirectory(dir1),
-                emit -> {
-                    emit.setPrefix("with-empty/");
-                    emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.INCLUDE);
-                });
+        settings.addResource(ResourceScan.fromDirectory(dir1), emit -> {
+            emit.setPrefix("with-empty/");
+            emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.INCLUDE);
+        });
 
         // Second resource: exclude empty directories
-        settings.addResource(
-                ResourceScan.fromDirectory(dir2),
-                emit -> {
-                    emit.setPrefix("no-empty/");
-                    emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.EXCLUDE);
-                });
+        settings.addResource(ResourceScan.fromDirectory(dir2), emit -> {
+            emit.setPrefix("no-empty/");
+            emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.EXCLUDE);
+        });
 
         settings.apply(archiver);
 
@@ -123,17 +115,11 @@ class ResourceEmitConfigurerIT {
 
         Archiver archiver = new ZipArchiver();
         DefaultArchiverSettings settings = new DefaultArchiverSettings();
-        settings.addResource(
-                ResourceScan.fromDirectory(data),
-                emit -> emit.setPrefix("data/"));
+        settings.addResource(ResourceScan.fromDirectory(data), emit -> emit.setPrefix("data/"));
 
-        settings.addResource(
-                ResourceScan.fromDirectory(config),
-                emit -> emit.setPrefix("config/"));
+        settings.addResource(ResourceScan.fromDirectory(config), emit -> emit.setPrefix("config/"));
 
-        settings.addResource(
-                ResourceScan.fromDirectory(scripts),
-                emit -> emit.setPrefix("scripts/"));
+        settings.addResource(ResourceScan.fromDirectory(scripts), emit -> emit.setPrefix("scripts/"));
 
         settings.apply(archiver);
 

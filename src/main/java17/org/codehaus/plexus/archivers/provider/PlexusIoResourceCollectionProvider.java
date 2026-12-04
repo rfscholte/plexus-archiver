@@ -17,18 +17,15 @@
 
 package org.codehaus.plexus.archivers.provider;
 
-import java.util.function.Consumer;
-
 import org.codehaus.plexus.archiver.manager.PlexusIoResourceCollectionFactory;
-import org.codehaus.plexus.components.io.resources.PlexusIoResourceCollection;
 
 /**
  * Service provider for a named Plexus IO resource collection.
  *
  * @since 5.0.0
  */
-public sealed interface PlexusIoResourceCollectionProvider extends PlexusIoResourceCollectionFactory permits AbstractPlexusIoResourceCollectionProvider {
+public sealed interface PlexusIoResourceCollectionProvider extends PlexusIoResourceCollectionFactory
+        permits AbstractPlexusIoResourceCollectionProvider {
 
     String getName();
-
 }

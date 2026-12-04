@@ -41,7 +41,6 @@
 package org.codehaus.plexus.archiver.manager;
 
 import java.io.File;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -52,11 +51,8 @@ import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archiver.util.DefaultArchivedFileSet;
 import org.codehaus.plexus.archiver.util.DefaultFileSet;
-import org.codehaus.plexus.archivers.ArchiveExtractor;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
 import org.codehaus.plexus.archivers.config.ResourceScan;
-import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
-import org.codehaus.plexus.components.io.resources.AbstractPlexusIoArchiveResourceCollection;
 import org.codehaus.plexus.components.io.resources.PlexusIoResourceCollection;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -290,7 +286,7 @@ class ServiceLoaderArchiverManagerIT {
 
         assertThat(exception.getArchiver()).isEqualTo(fileExtension);
     }
-    
+
     @Test
     void configuredArchiverAddsArchivedResourceWithoutContainer(@TempDir Path tempDirectory) throws Exception {
         ArchiverManager manager = new ServiceLoaderArchiverManager();
@@ -298,15 +294,14 @@ class ServiceLoaderArchiverManagerIT {
         Path repackagedArchive = tempDirectory.resolve("repacked.zip");
 
         Archiver archiver = manager.getArchiverFactory("zip").create();
-		ArchiverConfiguration config = ArchiverConfiguration.config(settings ->
-                settings.addResource(ResourceScan.fromArchive(sourceArchive), emit -> {}));
-		config.applyOn(archiver);
-		archiver.setDestFile(repackagedArchive.toFile());
-		archiver.createArchive();
+        ArchiverConfiguration config = ArchiverConfiguration.config(
+                settings -> settings.addResource(ResourceScan.fromArchive(sourceArchive), emit -> {}));
+        config.applyOn(archiver);
+        archiver.setDestFile(repackagedArchive.toFile());
+        archiver.createArchive();
 
         try (ZipFile zipFile = new ZipFile(repackagedArchive.toFile())) {
-            assertThat(zipFile.stream().map(ZipEntry::getName))
-                    .anyMatch(name -> name.endsWith("ZipUnArchiver.java"));
+            assertThat(zipFile.stream().map(ZipEntry::getName)).anyMatch(name -> name.endsWith("ZipUnArchiver.java"));
         }
     }
 }

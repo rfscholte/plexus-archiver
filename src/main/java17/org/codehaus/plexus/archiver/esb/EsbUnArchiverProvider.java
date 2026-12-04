@@ -22,15 +22,14 @@ import org.codehaus.plexus.archivers.provider.AbstractUnArchiverProvider;
 import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor;
 import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Destination;
 
-
 /**
  * @since 5.0.0
  */
 public final class EsbUnArchiverProvider extends AbstractUnArchiverProvider {
 
-	private final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
-			.destination(Destination.DIRECTORY)
-			.build(); 
+    private final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
+            .destination(Destination.DIRECTORY)
+            .build();
 
     @Override
     public String getName() {
@@ -41,9 +40,9 @@ public final class EsbUnArchiverProvider extends AbstractUnArchiverProvider {
     protected UnArchiver createUnarchiver() {
         return new EsbUnArchiver();
     }
-    
+
     @Override
     public UnArchiverProviderDescriptor createDescriptor() {
-    	return descriptor;
+        return descriptor;
     }
 }

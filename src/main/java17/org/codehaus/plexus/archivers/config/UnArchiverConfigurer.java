@@ -24,6 +24,5 @@ package org.codehaus.plexus.archivers.config;
  */
 public interface UnArchiverConfigurer {
 
-	void configure(UnArchiverSettings unArchiverSettings);
-
+    void configure(UnArchiverSettings unArchiverSettings);
 }

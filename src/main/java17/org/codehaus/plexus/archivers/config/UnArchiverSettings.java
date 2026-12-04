@@ -7,7 +7,7 @@ import org.codehaus.plexus.components.io.filemappers.FileMapper;
 import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 
 public interface UnArchiverSettings {
-	
+
     void setDestination(Path destinationDirectory);
 
     void setExistingFileHandling(ExistingFileHandling existingFileHandling);

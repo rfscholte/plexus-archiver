@@ -17,81 +17,85 @@
 
 package org.codehaus.plexus.archiver.manager;
 
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.ServiceLoader;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
-import org.codehaus.plexus.archiver.Archiver;
-import org.codehaus.plexus.archivers.ArchiveExtractor;
-import org.codehaus.plexus.archivers.config.ArchiverConfigurer;
-import org.codehaus.plexus.archivers.config.ResourceEmitSettings;
-import org.codehaus.plexus.archivers.config.ResourceScan;
-import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
-import org.codehaus.plexus.archiver.UnArchiver;
-import org.codehaus.plexus.archivers.config.UnArchiverConfigurer;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
 import org.codehaus.plexus.archivers.provider.PlexusIoResourceCollectionProvider;
 import org.codehaus.plexus.archivers.provider.UnArchiverProvider;
-import org.codehaus.plexus.components.io.resources.PlexusIoArchivedResourceCollection;
 import org.codehaus.plexus.components.io.resources.PlexusIoResourceCollection;
 
 public class ServiceLoaderArchiverManager extends AbstractArchiverManager {
 
     public ServiceLoaderArchiverManager() {
-        super(archivers(ServiceLoader.load(ArchiverProvider.class), plexusIoResourceCollections(ServiceLoader.load(PlexusIoResourceCollectionProvider.class))), 
-        		unarchivers(ServiceLoader.load(UnArchiverProvider.class)), 
-        		plexusIoResourceCollections(ServiceLoader.load(PlexusIoResourceCollectionProvider.class)));
+        super(
+                archivers(
+                        ServiceLoader.load(ArchiverProvider.class),
+                        plexusIoResourceCollections(ServiceLoader.load(PlexusIoResourceCollectionProvider.class))),
+                unarchivers(ServiceLoader.load(UnArchiverProvider.class)),
+                plexusIoResourceCollections(ServiceLoader.load(PlexusIoResourceCollectionProvider.class)));
     }
 
     public ServiceLoaderArchiverManager(ClassLoader classLoader) {
-        super(archivers(ServiceLoader.load(ArchiverProvider.class, classLoader), plexusIoResourceCollections(ServiceLoader.load(PlexusIoResourceCollectionProvider.class, classLoader))), 
-        		unarchivers(ServiceLoader.load(UnArchiverProvider.class, classLoader)), 
-        		plexusIoResourceCollections(ServiceLoader.load(PlexusIoResourceCollectionProvider.class, classLoader)));
-	}
+        super(
+                archivers(
+                        ServiceLoader.load(ArchiverProvider.class, classLoader),
+                        plexusIoResourceCollections(
+                                ServiceLoader.load(PlexusIoResourceCollectionProvider.class, classLoader))),
+                unarchivers(ServiceLoader.load(UnArchiverProvider.class, classLoader)),
+                plexusIoResourceCollections(ServiceLoader.load(PlexusIoResourceCollectionProvider.class, classLoader)));
+    }
 
-	public ServiceLoaderArchiverManager(ModuleLayer moduleLayer) {
-		 super(archivers(ServiceLoader.load(moduleLayer, ArchiverProvider.class), plexusIoResourceCollections(ServiceLoader.load(moduleLayer, PlexusIoResourceCollectionProvider.class))), 
-	        		unarchivers(ServiceLoader.load(moduleLayer, UnArchiverProvider.class)), 
-	        		plexusIoResourceCollections(ServiceLoader.load(moduleLayer, PlexusIoResourceCollectionProvider.class)));
-	}
+    public ServiceLoaderArchiverManager(ModuleLayer moduleLayer) {
+        super(
+                archivers(
+                        ServiceLoader.load(moduleLayer, ArchiverProvider.class),
+                        plexusIoResourceCollections(
+                                ServiceLoader.load(moduleLayer, PlexusIoResourceCollectionProvider.class))),
+                unarchivers(ServiceLoader.load(moduleLayer, UnArchiverProvider.class)),
+                plexusIoResourceCollections(ServiceLoader.load(moduleLayer, PlexusIoResourceCollectionProvider.class)));
+    }
 
-	private static Map<String, ArchiverFactory> archivers(ServiceLoader<ArchiverProvider> serviceLoader, Map<String, PlexusIoResourceCollectionFactory> resourceCollectionFactories) {
+    private static Map<String, ArchiverFactory> archivers(
+            ServiceLoader<ArchiverProvider> serviceLoader,
+            Map<String, PlexusIoResourceCollectionFactory> resourceCollectionFactories) {
         return StreamSupport.stream(serviceLoader.spliterator(), false)
-                .collect(Collectors.toMap(ArchiverProvider::getName, p -> ServiceLoaderArchiverManager.toArchiverFactory(p, resourceCollectionFactories)));
+                .collect(Collectors.toMap(
+                        ArchiverProvider::getName,
+                        p -> ServiceLoaderArchiverManager.toArchiverFactory(p, resourceCollectionFactories)));
     }
 
     private static Map<String, UnArchiverFactory> unarchivers(ServiceLoader<UnArchiverProvider> serviceLoader) {
         return StreamSupport.stream(serviceLoader.spliterator(), false)
-                .collect(Collectors.toMap(UnArchiverProvider::getName, ServiceLoaderArchiverManager::toUnArchiverFactory));
+                .collect(Collectors.toMap(
+                        UnArchiverProvider::getName, ServiceLoaderArchiverManager::toUnArchiverFactory));
     }
 
-    private static Map<String, PlexusIoResourceCollectionFactory> plexusIoResourceCollections(ServiceLoader<PlexusIoResourceCollectionProvider> serviceLoader) {
-        return StreamSupport.stream(serviceLoader.spliterator(),false)
-                .collect(Collectors.toMap(
-                        PlexusIoResourceCollectionProvider::getName,
-                        provider -> provider));
+    private static Map<String, PlexusIoResourceCollectionFactory> plexusIoResourceCollections(
+            ServiceLoader<PlexusIoResourceCollectionProvider> serviceLoader) {
+        return StreamSupport.stream(serviceLoader.spliterator(), false)
+                .collect(Collectors.toMap(PlexusIoResourceCollectionProvider::getName, provider -> provider));
     }
-    
-    
-    private static ArchiverFactory toArchiverFactory(ArchiverProvider provider, Map<String, PlexusIoResourceCollectionFactory> resourceCollectionFactories) {
-    	return new ServiceLoaderArchiverFactory(provider, resourceCollectionFactories);
-    } 
+
+    private static ArchiverFactory toArchiverFactory(
+            ArchiverProvider provider, Map<String, PlexusIoResourceCollectionFactory> resourceCollectionFactories) {
+        return new ServiceLoaderArchiverFactory(provider, resourceCollectionFactories);
+    }
 
     private static UnArchiverFactory toUnArchiverFactory(UnArchiverProvider provider) {
-    	return new ServiceLoaderUnArchiverFactory(provider);
-    } 
-    
-    private static PlexusIoResourceCollectionFactory toPlexusIoResourceCollectionFactory(PlexusIoResourceCollectionProvider provider) {
-    	return new PlexusIoResourceCollectionFactory() {
-			
-			@Override
-			public PlexusIoResourceCollection create() {
-				return provider.create();
-			}
-		};
-    } 
+        return new ServiceLoaderUnArchiverFactory(provider);
+    }
 
+    private static PlexusIoResourceCollectionFactory toPlexusIoResourceCollectionFactory(
+            PlexusIoResourceCollectionProvider provider) {
+        return new PlexusIoResourceCollectionFactory() {
+
+            @Override
+            public PlexusIoResourceCollection create() {
+                return provider.create();
+            }
+        };
+    }
 }

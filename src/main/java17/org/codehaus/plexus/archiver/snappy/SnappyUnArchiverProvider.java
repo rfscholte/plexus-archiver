@@ -26,11 +26,10 @@ import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Desti
  * @since 5.0.0
  */
 public final class SnappyUnArchiverProvider extends AbstractUnArchiverProvider {
-	
-	private static final UnArchiverProviderDescriptor descriptor = UnArchiverProviderDescriptor.builder()
-			.destination(Destination.FILE)
-			.build(); 
-	
+
+    private static final UnArchiverProviderDescriptor descriptor =
+            UnArchiverProviderDescriptor.builder().destination(Destination.FILE).build();
+
     @Override
     public String getName() {
         return "snappy";
@@ -40,9 +39,9 @@ public final class SnappyUnArchiverProvider extends AbstractUnArchiverProvider {
     protected UnArchiver createUnarchiver() {
         return new SnappyUnArchiver();
     }
-    
+
     @Override
     public UnArchiverProviderDescriptor createDescriptor() {
-    	return descriptor;
+        return descriptor;
     }
 }

@@ -7,8 +7,7 @@ import java.util.Objects;
  *
  * @since 5.0.0
  */
-public sealed interface DirectoryMode
-        permits InheritedDirectoryMode, OverrideDirectoryMode, FallbackDirectoryMode {
+public sealed interface DirectoryMode permits InheritedDirectoryMode, OverrideDirectoryMode, FallbackDirectoryMode {
 
     /**
      * Preserve source permissions when available.
@@ -43,7 +42,7 @@ record OverrideDirectoryMode(FilePermissions permissions) implements DirectoryMo
 }
 
 record FallbackDirectoryMode(FilePermissions permissions) implements DirectoryMode {
-	FallbackDirectoryMode {
+    FallbackDirectoryMode {
         Objects.requireNonNull(permissions, "permissions");
     }
 }

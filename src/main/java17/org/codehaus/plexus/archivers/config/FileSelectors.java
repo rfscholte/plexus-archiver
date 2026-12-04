@@ -7,14 +7,10 @@ import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 
 final class FileSelectors {
 
-	private FileSelectors() {
-	}
-	
-	static FileSelector from(
-	        Path directory,
-	        PathMatcher matcher) {
+    private FileSelectors() {}
 
-	    return fileInfo -> matcher.matches(
-	            Path.of(fileInfo.getName()));
-	}
+    static FileSelector from(Path directory, PathMatcher matcher) {
+
+        return fileInfo -> matcher.matches(Path.of(fileInfo.getName()));
+    }
 }

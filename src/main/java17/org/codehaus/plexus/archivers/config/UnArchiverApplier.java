@@ -6,4 +6,3 @@ import org.codehaus.plexus.archiver.UnArchiver;
 public interface UnArchiverApplier {
     void apply(UnArchiver archiver);
 }
-
