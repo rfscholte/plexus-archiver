@@ -195,20 +195,6 @@
           </execution>
         </executions>
       </plugin>
-      <plugin>
-        <groupId>com.diffplug.spotless</groupId>
-        <artifactId>spotless-maven-plugin</artifactId>
-        <configuration>
-          <java>
-            <includes>
-              <include>src/main/java/**/*.java</include>
-              <include>src/main/java17/**/*.java</include>
-              <include>src/test/java/**/*.java</include>
-              <include>src/it/java17/**/*.java</include>
-            </includes>
-          </java>
-        </configuration>
-      </plugin>
     </plugins>
   </build>
 
@@ -220,6 +206,20 @@
       </activation>
       <build>
         <plugins>
+          <plugin>
+            <groupId>com.diffplug.spotless</groupId>
+            <artifactId>spotless-maven-plugin</artifactId>
+            <configuration>
+              <java>
+                <includes>
+                  <include>src/main/java/**/*.java</include>
+                  <include>src/main/java17/**/*.java</include>
+                  <include>src/test/java/**/*.java</include>
+                  <include>src/it/java17/**/*.java</include>
+                </includes>
+              </java>
+            </configuration>
+          </plugin>
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-compiler-plugin</artifactId>
