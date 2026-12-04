@@ -1,5 +1,6 @@
 package org.codehaus.plexus.archivers;
 
+import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.ServiceLoader;
@@ -9,6 +10,7 @@ import java.util.stream.StreamSupport;
 import javax.annotation.Nonnull;
 
 import org.codehaus.plexus.archiver.Archiver;
+import org.codehaus.plexus.archiver.ArchiverException;
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archiver.manager.FileNames;
 import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
@@ -65,7 +67,6 @@ public final class Archivers {
 	public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration, ServiceLoader<UnArchiverProvider> providers) {
 		Objects.requireNonNull(configuration, "configuration");
 		Objects.requireNonNull(providers, "providers");
-
 		
 		return srcFile -> {
 			Objects.requireNonNull(srcFile, "srcFile");
@@ -80,7 +81,15 @@ public final class Archivers {
 			UnArchiver unArchiver = provider.newUnArchiver();
 	        configuration.applier(provider.descriptor()).apply(unArchiver);
             unArchiver.setSourceFile(srcFile.toFile());
-            unArchiver.extract();
+            try {
+                unArchiver.extract();
+            } catch(ArchiverException e) {
+            	// restore from inconsistent behavior between archiver and unarchiver
+            	if(e.getCause() instanceof IOException ioe) {
+            		throw ioe;
+            	}
+            	throw e;
+            }
 		};
 	}
 }
