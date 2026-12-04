@@ -18,6 +18,7 @@ package org.codehaus.plexus.archivers.config;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 import org.codehaus.plexus.archiver.Archiver;
 
@@ -40,11 +41,11 @@ public interface ArchiverConfiguration {
     /**
      * Standard path (no reproducible stage).
      */
-    static ConfiguredConfiguration config(ArchiverConfigurer configurer) {
+    static ConfiguredConfiguration config(Consumer<ArchiverSettings> configurer) {
         Objects.requireNonNull(configurer, "configurer");
         return new ConfiguredConfigurationImpl(archiver -> {
             DefaultArchiverSettings settings = new DefaultArchiverSettings();
-            configurer.configure(settings);
+            configurer.accept(settings);
             settings.apply(archiver);
         });
     }
@@ -52,7 +53,7 @@ public interface ArchiverConfiguration {
     /**
      * Reproducible staged path (must be followed by .config(...)).
      */
-    static ReproducibleBuildConfiguration reproducible(ReproducibleBuildConfigurer configurer) {
+    static ReproducibleBuildConfiguration reproducible(Consumer<ReproducibleBuildSettings> configurer) {
         return new ReproducibleBuildConfiguration(Objects.requireNonNull(configurer, "configurer"));
     }
 
@@ -66,9 +67,9 @@ public interface ArchiverConfiguration {
      * reproducible(...).config(...)
      */
     final class ReproducibleBuildConfiguration {
-        private final ReproducibleBuildConfigurer reproducibleConfigurer;
+        private final Consumer<ReproducibleBuildSettings> reproducibleConfigurer;
 
-        private ReproducibleBuildConfiguration(ReproducibleBuildConfigurer reproducibleConfigurer) {
+        private ReproducibleBuildConfiguration(Consumer<ReproducibleBuildSettings> reproducibleConfigurer) {
             this.reproducibleConfigurer = reproducibleConfigurer;
         }
 
@@ -77,15 +78,15 @@ public interface ArchiverConfiguration {
          * 1) reproducible settings
          * 2) regular settings
          */
-        public ConfiguredConfiguration config(ArchiverConfigurer configurer) {
+        public ConfiguredConfiguration config(Consumer<ArchiverSettings> configurer) {
             Objects.requireNonNull(configurer, "configurer");
             return new ConfiguredConfigurationImpl(archiver -> {
                 DefaultReproducibleBuildSettings rbSettings = new DefaultReproducibleBuildSettings();
-                reproducibleConfigurer.configure(rbSettings);
+                reproducibleConfigurer.accept(rbSettings);
                 rbSettings.apply(archiver);
 
                 DefaultArchiverSettings settings = new DefaultArchiverSettings();
-                configurer.configure(settings);
+                configurer.accept(settings);
                 settings.apply(archiver);
             });
         }

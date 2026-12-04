@@ -1,5 +1,7 @@
 package org.codehaus.plexus.archivers.config;
 
+import java.util.function.Consumer;
+
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration.ConfiguredConfiguration;
 import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor;
@@ -28,9 +30,9 @@ public interface UnArchiverConfiguration {
      * @param configurer user configuration callback
      * @return immutable configuration object
      */
-    public static ConfiguredConfiguration config(UnArchiverConfigurer configurer) {
+    public static ConfiguredConfiguration config(Consumer<UnArchiverSettings> configurer) {
         DefaultUnArchiverSettings settings = new DefaultUnArchiverSettings();
-        configurer.configure(settings);
+        configurer.accept(settings);
 
         return descriptor -> settings.apply(descriptor);
     }
