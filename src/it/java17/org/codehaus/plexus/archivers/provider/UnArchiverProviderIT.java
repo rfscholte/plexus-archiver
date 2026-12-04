@@ -22,6 +22,7 @@ import java.util.List;
 
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archiver.zip.ZipUnArchiverProvider;
+import org.codehaus.plexus.archivers.config.ConfiguringUnArchiverFactory;
 import org.codehaus.plexus.archivers.config.ExistingFileHandling;
 import org.codehaus.plexus.archivers.config.PermissionHandling;
 import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
@@ -38,7 +39,6 @@ class UnArchiverProviderIT {
         Path destination = directory.resolve("output");
 
         ZipUnArchiverProvider provider = new ZipUnArchiverProvider();
-        UnArchiver unarchiver = provider.newUnArchiver();
 
         UnArchiverConfiguration config = UnArchiverConfiguration.config(configurer -> {
             configurer.setDestination(destination);
@@ -47,7 +47,8 @@ class UnArchiverProviderIT {
             configurer.setFileSelectors(List.of());
             configurer.setPermissionHandling(PermissionHandling.IGNORE);
         });
-        config.applier(provider.descriptor()).apply(unarchiver);
+
+        UnArchiver unarchiver = new ConfiguringUnArchiverFactory(provider).newUnArchiver(config);
         unarchiver.setSourceFile(source.toFile());
 
         assertThat(unarchiver.getSourceFile()).isEqualTo(source.toFile());

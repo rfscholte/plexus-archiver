@@ -12,6 +12,7 @@ import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archiver.manager.FileNames;
 import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
+import org.codehaus.plexus.archivers.config.ConfiguringUnArchiverFactory;
 import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
 import org.codehaus.plexus.archivers.provider.UnArchiverProvider;
@@ -77,8 +78,7 @@ public final class Archivers {
                     .findFirst()
                     .orElseThrow(() -> new NoSuchArchiverException(format));
 
-            UnArchiver unArchiver = provider.newUnArchiver();
-            configuration.applier(provider.descriptor()).apply(unArchiver);
+            UnArchiver unArchiver = new ConfiguringUnArchiverFactory(provider).newUnArchiver(configuration);
             unArchiver.setSourceFile(srcFile.toFile());
             try {
                 unArchiver.extract();

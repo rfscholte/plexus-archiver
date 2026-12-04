@@ -1,46 +1,25 @@
 package org.codehaus.plexus.archivers.config;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 
-import org.codehaus.plexus.archiver.UnArchiver;
-import org.codehaus.plexus.archivers.config.ArchiverConfiguration.ConfiguredConfiguration;
-import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor;
-
 /**
- * Public configuration object for creating/configuring an {@link UnArchiver}.
+ * Configuration for extracting an archive.
  *
- * Usage:
  * <pre>{@code
- * UnArchiverConfiguration config = UnArchiverConfiguration.config(c -> {
- *     c.setDestinationDirectory(outputDir);
- *     c.setExistingFileHandling(ExistingFileHandling.OVERWRITE);
- *     c.setPermissionHandling(PermissionHandling.IGNORE);
+ * UnArchiverConfiguration config = UnArchiverConfiguration.config(s -> {
+ *     s.setDestination(outputDir);
+ *     s.setExistingFileHandling(ExistingFileHandling.OVERWRITE);
  * });
  * }</pre>
  *
- * Internal execution remains package-private through applyOn(UnArchiver).
- *
  * @since 5.0.0
  */
-public interface UnArchiverConfiguration {
+public sealed interface UnArchiverConfiguration permits UnArchiverConfiguration.ConfiguredConfiguration {
 
-    /**
-     * Standard unarchiver configuration path.
-     *
-     * @param configurer user configuration callback
-     * @return immutable configuration object
-     */
-    public static ConfiguredConfiguration config(Consumer<UnArchiverSettings> configurer) {
-        DefaultUnArchiverSettings settings = new DefaultUnArchiverSettings();
-        configurer.accept(settings);
-
-        return descriptor -> settings.apply(descriptor);
+    static ConfiguredConfiguration config(Consumer<UnArchiverSettings> configurer) {
+        return new DefaultUnArchiverConfiguration(Objects.requireNonNull(configurer, "configurer"));
     }
 
-    /**
-     * Package-private: only execution wiring in this package should call this.
-     */
-    UnArchiverApplier applier(UnArchiverProviderDescriptor descriptor);
-
-    interface ConfiguredConfiguration extends UnArchiverConfiguration {}
+    sealed interface ConfiguredConfiguration extends UnArchiverConfiguration permits DefaultUnArchiverConfiguration {}
 }
