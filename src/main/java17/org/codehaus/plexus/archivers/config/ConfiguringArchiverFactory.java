@@ -3,21 +3,23 @@ package org.codehaus.plexus.archivers.config;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import org.codehaus.plexus.archiver.AbstractArchiver;
-import org.codehaus.plexus.archiver.ArchivedFileSet;
 import org.codehaus.plexus.archiver.Archiver;
-import org.codehaus.plexus.archiver.BaseFileSet;
-import org.codehaus.plexus.archiver.FileSet;
 import org.codehaus.plexus.archiver.manager.ResourceCollectionRegistry;
+import org.codehaus.plexus.archiver.util.AbstractFileSet;
+import org.codehaus.plexus.archiver.util.DefaultArchivedFileSet;
+import org.codehaus.plexus.archiver.util.DefaultFileSet;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
+import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 
 public final class ConfiguringArchiverFactory {
 
     private final ArchiverProvider provider;
-    private final ResourceCollectionRegistry registry;
+    private final Supplier<ResourceCollectionRegistry> registry;
 
-    public ConfiguringArchiverFactory(ArchiverProvider provider, ResourceCollectionRegistry registry) {
+    public ConfiguringArchiverFactory(ArchiverProvider provider, Supplier<ResourceCollectionRegistry> registry) {
         this.provider = Objects.requireNonNull(provider, "provider");
         this.registry = Objects.requireNonNull(registry, "registry");
     }
@@ -29,10 +31,6 @@ public final class ConfiguringArchiverFactory {
                     + configuration.getClass().getName());
         }
         Archiver archiver = provider.newArchiver();
-        if (archiver instanceof AbstractArchiver abstractArchiver) {
-            abstractArchiver.setResourceCollectionRegistry(registry);
-        }
-
         if (config.reproducibleBuildSettings() != null) {
             reproducible(archiver).accept(config.reproducibleBuildSettings());
         }
@@ -50,7 +48,7 @@ public final class ConfiguringArchiverFactory {
         if (settings.permissionPolicy() != null) {
             permissions(archiver).accept(settings.permissionPolicy());
         }
-        settings.fileSets().forEach(fileSets(archiver));
+        settings.resources().forEach(resource -> addResource(archiver, resource));
 
         config.finalizationPolicies().forEach(finalizer(archiver));
         return archiver;
@@ -136,17 +134,45 @@ public final class ConfiguringArchiverFactory {
         };
     }
 
-    private static Consumer<BaseFileSet> fileSets(Archiver archiver) {
-        return fileSet -> {
-            if (fileSet instanceof FileSet s) {
-                archiver.addFileSet(s);
-            } else if (fileSet instanceof ArchivedFileSet s) {
-                archiver.addArchivedFileSet(s);
-            } else {
-                throw new IncompatibleClassChangeError("Unsupported BaseFileSet implementation: "
-                        + fileSet.getClass().getName());
+    private void addResource(Archiver archiver, DefaultArchiverSettings.Resource resource) {
+        if (resource.scan() instanceof DefaultDirectoryResourceScan scan) {
+            DefaultFileSet fileSet = new DefaultFileSet(scan.directory().toFile());
+            fileSet.setFileSelectors(new FileSelector[] {FileSelectors.from(scan.directory(), scan.matcher())});
+            emit(fileSet, resource.emit());
+            archiver.addFileSet(fileSet);
+        } else if (resource.scan() instanceof DefaultArchiveResourceScan scan) {
+            DefaultArchivedFileSet fileSet =
+                    new DefaultArchivedFileSet(scan.archive().toFile());
+            // Exclusions are evaluated by the matcher, including any standard exclusions.
+            // Disable legacy exclusions so they cannot override the matcher's result.
+            fileSet.usingDefaultExcludes(false);
+            ArchiveEntryMatcher matcher = scan.matcher();
+            fileSet.setFileSelectors(
+                    new FileSelector[] {fileInfo -> matcher.matches(new FileInfoArchiveEntry(fileInfo))});
+            emit(fileSet, resource.emit());
+            if (archiver instanceof AbstractArchiver abstractArchiver) {
+                abstractArchiver.setResourceCollectionRegistry(registry.get());
             }
-        };
+            archiver.addArchivedFileSet(fileSet);
+        } else {
+            throw new IncompatibleClassChangeError("Unsupported ResourceScan implementation: "
+                    + resource.scan().getClass().getName());
+        }
+    }
+
+    private static void emit(AbstractFileSet<?> fileSet, DefaultResourceEmitSettings emit) {
+        if (emit.prefix() != null) {
+            fileSet.setPrefix(emit.prefix());
+        }
+        if (emit.emptyDirectoryHandling() != null) {
+            fileSet.setIncludingEmptyDirectories(emit.emptyDirectoryHandling() == EmptyDirectoryHandling.INCLUDE);
+        }
+        if (emit.fileMappers() != null) {
+            fileSet.setFileMappers(emit.fileMappers());
+        }
+        if (emit.streamTransformer() != null) {
+            fileSet.setStreamTransformer(emit.streamTransformer());
+        }
     }
 
     private static Consumer<ArchiverFinalizationPolicy> finalizer(Archiver archiver) {

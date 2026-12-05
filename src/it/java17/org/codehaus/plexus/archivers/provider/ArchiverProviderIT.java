@@ -60,7 +60,7 @@ class ArchiverProviderIT {
                     emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.EXCLUDE);
                 }));
 
-        Archiver actual = new ConfiguringArchiverFactory(providerFor(expected), r -> null).newArchiver(config);
+        Archiver actual = new ConfiguringArchiverFactory(providerFor(expected), () -> null).newArchiver(config);
 
         assertThat(actual).isSameAs(expected);
 
@@ -94,7 +94,7 @@ class ArchiverProviderIT {
                     emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.EXCLUDE);
                 }));
 
-        Archiver actual = new ConfiguringArchiverFactory(providerFor(expected), r -> null).newArchiver(config);
+        Archiver actual = new ConfiguringArchiverFactory(providerFor(expected), () -> null).newArchiver(config);
 
         assertThat(expected.archivedFileSet.getArchive()).as("getArchive").isEqualTo(archive.toFile());
         // scan
@@ -131,7 +131,7 @@ class ArchiverProviderIT {
                 })
                 .withFinalizer(ArchiverFinalizationPolicy.dotFileDirectory(directory));
 
-        Archiver actual = new ConfiguringArchiverFactory(providerFor(expected), r -> null).newArchiver(config);
+        Archiver actual = new ConfiguringArchiverFactory(providerFor(expected), () -> null).newArchiver(config);
 
         assertThat(actual).isSameAs(expected);
         assertThat(expected.includeEmptyDirectories).isFalse();

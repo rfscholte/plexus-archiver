@@ -3,9 +3,6 @@ package org.codehaus.plexus.archivers.config;
 import java.nio.file.Path;
 import java.util.Objects;
 
-import org.codehaus.plexus.archiver.util.DefaultArchivedFileSet;
-import org.codehaus.plexus.components.io.fileselectors.FileSelector;
-
 final class DefaultArchiveResourceScan implements ResourceScan.ArchiveScan {
 
     private final Path archive;
@@ -28,19 +25,5 @@ final class DefaultArchiveResourceScan implements ResourceScan.ArchiveScan {
 
     ArchiveEntryMatcher matcher() {
         return matcher;
-    }
-
-    DefaultArchivedFileSet toArchivedFileSet() {
-        DefaultArchivedFileSet fileSet = new DefaultArchivedFileSet(archive.toFile());
-
-        // Exclusions are evaluated by the matcher, including any standard exclusions.
-        // Disable legacy exclusions so they cannot override the matcher's result.
-        fileSet.usingDefaultExcludes(false);
-
-        ArchiveEntryMatcher entryMatcher = matcher;
-        fileSet.setFileSelectors(
-                new FileSelector[] {fileInfo -> entryMatcher.matches(new FileInfoArchiveEntry(fileInfo))});
-
-        return fileSet;
     }
 }

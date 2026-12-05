@@ -9,7 +9,6 @@ import java.util.ServiceLoader;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
-import org.codehaus.plexus.archiver.AbstractArchiver;
 import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.ArchiverException;
 import org.codehaus.plexus.archiver.UnArchiver;
@@ -63,15 +62,9 @@ public final class Archivers {
                     .findFirst()
                     .orElseThrow(() -> new NoSuchArchiverException(format));
 
-            DefaultResourceCollectionRegistry registry =
-                    new DefaultResourceCollectionRegistry(plexusIoResourceCollections(lookup));
-
-            Archiver archiver = new ConfiguringArchiverFactory(provider, registry).newArchiver(configuration);
-            if (archiver instanceof AbstractArchiver aa) {
-                Map<String, PlexusIoResourceCollectionFactory> resourceCollectionFactories =
-                        plexusIoResourceCollections(lookup);
-                aa.setResourceCollectionRegistry(new DefaultResourceCollectionRegistry(resourceCollectionFactories));
-            }
+            Archiver archiver = new ConfiguringArchiverFactory(
+                            provider, () -> new DefaultResourceCollectionRegistry(plexusIoResourceCollections(lookup)))
+                    .newArchiver(configuration);
             archiver.setDestFile(destFile.toFile());
             archiver.createArchive();
         };

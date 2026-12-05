@@ -21,12 +21,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-import org.codehaus.plexus.archiver.BaseFileSet;
-import org.codehaus.plexus.archiver.util.AbstractFileSet;
-
 final class DefaultArchiverSettings implements ArchiverSettings {
 
-    private final List<BaseFileSet> baseFileSets = new ArrayList<>();
+    private final List<Resource> resources = new ArrayList<>();
     private EmptyDirectoryHandling emptyDirectoryHandling;
     private ArchiveCreation archiveCreation;
     private DuplicateHandling duplicateHandling;
@@ -36,22 +33,9 @@ final class DefaultArchiverSettings implements ArchiverSettings {
     public void addResource(ResourceScan scan, Consumer<ResourceEmitSettings> emit) {
         Objects.requireNonNull(scan, "scan");
         Objects.requireNonNull(emit, "emit");
-
-        AbstractFileSet<?> fileSet;
-        if (scan instanceof DefaultDirectoryResourceScan directoryScan) {
-            fileSet = directoryScan.toFileSet();
-        } else if (scan instanceof DefaultArchiveResourceScan archiveScan) {
-            fileSet = archiveScan.toArchivedFileSet();
-        } else {
-            throw new IncompatibleClassChangeError("Unsupported ResourceScan implementation: "
-                    + scan.getClass().getName());
-        }
-
-        DefaultResourceEmitSettings resourceEmitSettings = new DefaultResourceEmitSettings();
-        emit.accept(resourceEmitSettings);
-
-        resourceEmitSettings.apply(fileSet);
-        baseFileSets.add(fileSet);
+        DefaultResourceEmitSettings emitSettings = new DefaultResourceEmitSettings();
+        emit.accept(emitSettings);
+        resources.add(new Resource(scan, emitSettings));
     }
 
     @Override
@@ -74,8 +58,8 @@ final class DefaultArchiverSettings implements ArchiverSettings {
         this.permissionPolicy = policy;
     }
 
-    List<BaseFileSet> fileSets() {
-        return List.copyOf(baseFileSets);
+    List<Resource> resources() {
+        return List.copyOf(resources);
     }
 
     EmptyDirectoryHandling emptyDirectoryHandling() {
@@ -93,4 +77,6 @@ final class DefaultArchiverSettings implements ArchiverSettings {
     PermissionPolicy permissionPolicy() {
         return permissionPolicy;
     }
+
+    record Resource(ResourceScan scan, DefaultResourceEmitSettings emit) {}
 }

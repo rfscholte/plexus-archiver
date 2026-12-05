@@ -4,9 +4,6 @@ import java.nio.file.Path;
 import java.nio.file.PathMatcher;
 import java.util.Objects;
 
-import org.codehaus.plexus.archiver.util.DefaultFileSet;
-import org.codehaus.plexus.components.io.fileselectors.FileSelector;
-
 final class DefaultDirectoryResourceScan implements ResourceScan.DirectoryScan {
 
     private final Path directory;
@@ -29,11 +26,5 @@ final class DefaultDirectoryResourceScan implements ResourceScan.DirectoryScan {
 
     PathMatcher matcher() {
         return matcher;
-    }
-
-    DefaultFileSet toFileSet() {
-        DefaultFileSet fileSet = new DefaultFileSet(directory.toFile());
-        fileSet.setFileSelectors(new FileSelector[] {FileSelectors.from(directory, matcher)});
-        return fileSet;
     }
 }
