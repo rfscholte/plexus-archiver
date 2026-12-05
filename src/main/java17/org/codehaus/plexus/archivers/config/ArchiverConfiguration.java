@@ -16,151 +16,46 @@
  */
 package org.codehaus.plexus.archivers.config;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-import org.codehaus.plexus.archiver.Archiver;
-
 /**
- * Public staged API:
+ * Configuration for creating an archive.
  *
  * <pre>{@code
- * ArchiverConfiguration.config(c -> ...)
- * ArchiverConfiguration.config(c -> ...).withFinalizer(...)
- * ArchiverConfiguration.reproducible(r -> ...).config(c -> ...)
- * ArchiverConfiguration.reproducible(r -> ...).config(c -> ...).withFinalizer(...)
+ * ArchiverConfiguration config = ArchiverConfiguration.reproducible(rb -> rb.setOverrideLastModifiedTime(time))
+ *         .config(s -> s.setDuplicateHandling(DuplicateHandling.SKIP))
+ *         .withFinalizer(ArchiverFinalizationPolicy.dotFileDirectory(dir));
  * }</pre>
- *
- * <p>The common case is {@link #config(ArchiverConfigurer)} only.</p>
  *
  * @since 5.0.0
  */
-public interface ArchiverConfiguration {
+public sealed interface ArchiverConfiguration permits ArchiverConfiguration.ConfiguredConfiguration {
 
-    /**
-     * Standard path (no reproducible stage).
-     */
     static ConfiguredConfiguration config(Consumer<ArchiverSettings> configurer) {
-        Objects.requireNonNull(configurer, "configurer");
-        return new ConfiguredConfigurationImpl(archiver -> {
-            DefaultArchiverSettings settings = new DefaultArchiverSettings();
-            configurer.accept(settings);
-            settings.apply(archiver);
-        });
+        return new DefaultArchiverConfiguration(Objects.requireNonNull(configurer, "configurer"));
     }
 
-    /**
-     * Reproducible staged path (must be followed by .config(...)).
-     */
     static ReproducibleBuildConfiguration reproducible(Consumer<ReproducibleBuildSettings> configurer) {
         return new ReproducibleBuildConfiguration(Objects.requireNonNull(configurer, "configurer"));
     }
 
-    /**
-     * Package-private style execution hook used by wiring in this package.
-     */
-    void applyOn(Archiver archiver);
-
-    /**
-     * Stage object that enforces grammar:
-     * reproducible(...).config(...)
-     */
     final class ReproducibleBuildConfiguration {
+
         private final Consumer<ReproducibleBuildSettings> reproducibleConfigurer;
 
         private ReproducibleBuildConfiguration(Consumer<ReproducibleBuildSettings> reproducibleConfigurer) {
             this.reproducibleConfigurer = reproducibleConfigurer;
         }
 
-        /**
-         * Finalizes staged configuration. Order is guaranteed:
-         * 1) reproducible settings
-         * 2) regular settings
-         */
         public ConfiguredConfiguration config(Consumer<ArchiverSettings> configurer) {
-            Objects.requireNonNull(configurer, "configurer");
-            return new ConfiguredConfigurationImpl(archiver -> {
-                DefaultReproducibleBuildSettings rbSettings = new DefaultReproducibleBuildSettings();
-                reproducibleConfigurer.accept(rbSettings);
-                rbSettings.apply(archiver);
-
-                DefaultArchiverSettings settings = new DefaultArchiverSettings();
-                configurer.accept(settings);
-                settings.apply(archiver);
-            });
+            return new DefaultArchiverConfiguration(Objects.requireNonNull(configurer, "configurer"))
+                    .withReproducible(reproducibleConfigurer);
         }
     }
 
-    /**
-     * Returned by {@link ArchiverConfiguration#config(ArchiverConfigurer)} and
-     * {@link ReproducibleBuildConfiguration#config(ArchiverConfigurer)}.
-     *
-     * <p>It is already a valid {@link ArchiverConfiguration} for the common case.
-     * {@link #withFinalizer(ArchiverFinalizationPolicy)} is an optional terminal step.</p>
-     *
-     * @since 5.0.0
-     */
-    interface ConfiguredConfiguration extends ArchiverConfiguration {
+    sealed interface ConfiguredConfiguration extends ArchiverConfiguration permits DefaultArchiverConfiguration {
 
-        /**
-         * Optional terminal finalization policy.
-         *
-         * <p>Returns plain {@link ArchiverConfiguration}, so this method cannot be chained twice.</p>
-         */
         ArchiverConfiguration withFinalizer(ArchiverFinalizationPolicy... finalizationPolicy);
-    }
-
-    final class ConfiguredConfigurationImpl implements ConfiguredConfiguration {
-        private final ArchiverApplier applier;
-
-        private ConfiguredConfigurationImpl(ArchiverApplier applier) {
-            this.applier = Objects.requireNonNull(applier, "applier");
-        }
-
-        @Override
-        public ArchiverConfiguration withFinalizer(ArchiverFinalizationPolicy... finalizationPolicy) {
-            Objects.requireNonNull(finalizationPolicy, "finalizationPolicy");
-            return new FinalizedConfigurationImpl(applier, List.of(finalizationPolicy));
-        }
-
-        @Override
-        public void applyOn(Archiver archiver) {
-            applier.apply(Objects.requireNonNull(archiver, "archiver"));
-        }
-    }
-
-    final class FinalizedConfigurationImpl implements ArchiverConfiguration {
-        private final ArchiverApplier applier;
-        private final List<ArchiverFinalizationPolicy> finalizationPolicies;
-
-        private FinalizedConfigurationImpl(
-                ArchiverApplier applier, List<ArchiverFinalizationPolicy> finalizationPolicies) {
-            this.applier = Objects.requireNonNull(applier, "applier");
-            this.finalizationPolicies = Objects.requireNonNull(finalizationPolicies, "finalizationPolicy");
-        }
-
-        @Override
-        public void applyOn(Archiver archiver) {
-            Objects.requireNonNull(archiver, "archiver");
-            applier.apply(archiver);
-            for (ArchiverFinalizationPolicy policy : finalizationPolicies) {
-                applyFinalizationPolicy(archiver, policy);
-            }
-        }
-
-        private static void applyFinalizationPolicy(Archiver archiver, ArchiverFinalizationPolicy policy) {
-            if (policy instanceof DotFileDirectoryFinalizationPolicy dot) {
-                archiver.setDotFileDirectory(dot.directory().toFile());
-                return;
-            }
-            throw new IncompatibleClassChangeError("Unsupported ArchiverFinalizationPolicy implementation: "
-                    + policy.getClass().getName());
-        }
-    }
-
-    @FunctionalInterface
-    interface ArchiverApplier {
-        void apply(Archiver archiver);
     }
 }

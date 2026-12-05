@@ -29,6 +29,7 @@ import org.codehaus.plexus.archivers.config.ArchiveCreation;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
 import org.codehaus.plexus.archivers.config.ArchiverFinalizationPolicy;
 import org.codehaus.plexus.archivers.config.CaseSensitivity;
+import org.codehaus.plexus.archivers.config.ConfiguringArchiverFactory;
 import org.codehaus.plexus.archivers.config.DuplicateHandling;
 import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
 import org.codehaus.plexus.archivers.config.FilePermissions;
@@ -46,9 +47,6 @@ class ArchiverProviderIT {
     @Test
     void configuresNewArchiverWithoutExposingFileSetImplementations(@TempDir Path directory) {
         CapturingArchiver expected = new CapturingArchiver();
-        ArchiverProvider provider = providerFor(expected);
-
-        Archiver actual = provider.newArchiver();
 
         ArchiverConfiguration config = ArchiverConfiguration.config(configurer -> configurer.addResource(
                 ResourceScan.fromDirectory(directory)
@@ -61,7 +59,8 @@ class ArchiverProviderIT {
                     emit.setPrefix("content/");
                     emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.EXCLUDE);
                 }));
-        config.applyOn(actual);
+
+        Archiver actual = new ConfiguringArchiverFactory(providerFor(expected), r -> null).newArchiver(config);
 
         assertThat(actual).isSameAs(expected);
 
@@ -82,9 +81,6 @@ class ArchiverProviderIT {
     void configuresArchivedFileSet(@TempDir Path directory) {
         Path archive = directory.resolve("dependency.jar");
         CapturingArchiver expected = new CapturingArchiver();
-        ArchiverProvider provider = providerFor(expected);
-
-        Archiver actual = provider.newArchiver();
 
         ArchiverConfiguration config = ArchiverConfiguration.config(configurer -> configurer.addResource(
                 ResourceScan.fromArchive(archive)
@@ -97,7 +93,8 @@ class ArchiverProviderIT {
                     emit.setPrefix("lib/");
                     emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.EXCLUDE);
                 }));
-        config.applyOn(actual);
+
+        Archiver actual = new ConfiguringArchiverFactory(providerFor(expected), r -> null).newArchiver(config);
 
         assertThat(expected.archivedFileSet.getArchive()).as("getArchive").isEqualTo(archive.toFile());
         // scan
@@ -118,8 +115,6 @@ class ArchiverProviderIT {
         CapturingArchiver expected = new CapturingArchiver();
         FileTime timestamp = FileTime.fromMillis(1);
 
-        Archiver actual = providerFor(expected).newArchiver();
-
         ArchiverConfiguration config = ArchiverConfiguration.reproducible(c -> {
                     c.setOverrideLastModifiedTime(timestamp);
                     c.setOverrideUid(1000);
@@ -135,7 +130,8 @@ class ArchiverProviderIT {
                     settings.setPermissionPolicy(PermissionPolicy.umask(FilePermissions.parse("----w--w-")));
                 })
                 .withFinalizer(ArchiverFinalizationPolicy.dotFileDirectory(directory));
-        config.applyOn(actual);
+
+        Archiver actual = new ConfiguringArchiverFactory(providerFor(expected), r -> null).newArchiver(config);
 
         assertThat(actual).isSameAs(expected);
         assertThat(expected.includeEmptyDirectories).isFalse();

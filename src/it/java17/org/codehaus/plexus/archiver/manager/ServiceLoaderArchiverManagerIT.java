@@ -51,6 +51,7 @@ import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archiver.util.DefaultArchivedFileSet;
 import org.codehaus.plexus.archiver.util.DefaultFileSet;
+import org.codehaus.plexus.archivers.Archivers;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
 import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.codehaus.plexus.components.io.resources.PlexusIoResourceCollection;
@@ -289,16 +290,13 @@ class ServiceLoaderArchiverManagerIT {
 
     @Test
     void configuredArchiverAddsArchivedResourceWithoutContainer(@TempDir Path tempDirectory) throws Exception {
-        ArchiverManager manager = new ServiceLoaderArchiverManager();
         Path sourceArchive = Path.of("src/test/resources/test.zip").toAbsolutePath();
         Path repackagedArchive = tempDirectory.resolve("repacked.zip");
 
-        Archiver archiver = manager.getArchiverFactory("zip").create();
         ArchiverConfiguration config = ArchiverConfiguration.config(
                 settings -> settings.addResource(ResourceScan.fromArchive(sourceArchive), emit -> {}));
-        config.applyOn(archiver);
-        archiver.setDestFile(repackagedArchive.toFile());
-        archiver.createArchive();
+
+        Archivers.createArchiver(config).createArchive(repackagedArchive);
 
         try (ZipFile zipFile = new ZipFile(repackagedArchive.toFile())) {
             assertThat(zipFile.stream().map(ZipEntry::getName)).anyMatch(name -> name.endsWith("ZipUnArchiver.java"));

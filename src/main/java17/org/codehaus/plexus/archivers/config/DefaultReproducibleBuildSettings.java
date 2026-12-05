@@ -18,60 +18,67 @@ package org.codehaus.plexus.archivers.config;
 
 import java.nio.file.attribute.FileTime;
 import java.util.Comparator;
-import java.util.Optional;
 
-import org.codehaus.plexus.archiver.Archiver;
-
-/**
- * Applies the configuration to the applied archiver
- *
- * @since 5.0.0
- */
 final class DefaultReproducibleBuildSettings implements ReproducibleBuildSettings {
 
-    private Optional<Comparator<String>> filenameComparator = Optional.empty();
-    private Optional<Integer> overrideGid = Optional.empty();
-    private Optional<String> overrideGroupName = Optional.empty();
-    private Optional<FileTime> overrideLastModifiedTime = Optional.empty();
-    private Optional<Integer> overrideUid = Optional.empty();
-    private Optional<String> overrideUserName = Optional.empty();
+    private Comparator<String> filenameComparator;
+    private Integer overrideGid;
+    private String overrideGroupName;
+    private FileTime overrideLastModifiedTime;
+    private Integer overrideUid;
+    private String overrideUserName;
 
     @Override
     public void setFilenameComparator(Comparator<String> filenameComparator) {
-        this.filenameComparator = Optional.of(filenameComparator);
+        this.filenameComparator = filenameComparator;
     }
 
     @Override
     public void setOverrideGid(int gid) {
-        this.overrideGid = Optional.of(gid);
+        this.overrideGid = gid;
     }
 
     @Override
     public void setOverrideLastModifiedTime(FileTime fileTime) {
-        this.overrideLastModifiedTime = Optional.of(fileTime);
+        this.overrideLastModifiedTime = fileTime;
     }
 
     @Override
     public void setOverrideUid(int uid) {
-        this.overrideUid = Optional.of(uid);
+        this.overrideUid = uid;
     }
 
     @Override
     public void setOverrideUserName(String userName) {
-        this.overrideUserName = Optional.of(userName);
+        this.overrideUserName = userName;
     }
 
     @Override
     public void setOverrideGroupName(String groupName) {
-        this.overrideGroupName = Optional.of(groupName);
+        this.overrideGroupName = groupName;
     }
 
-    void apply(Archiver archiver) {
-        filenameComparator.ifPresent(archiver::setFilenameComparator);
-        overrideGid.ifPresent(archiver::setOverrideGid);
-        overrideGroupName.ifPresent(archiver::setOverrideGroupName);
-        overrideLastModifiedTime.ifPresent(archiver::configureReproducibleBuild);
-        overrideUid.ifPresent(archiver::setOverrideUid);
-        overrideUserName.ifPresent(archiver::setOverrideUserName);
+    Comparator<String> filenameComparator() {
+        return filenameComparator;
+    }
+
+    Integer overrideGid() {
+        return overrideGid;
+    }
+
+    String overrideGroupName() {
+        return overrideGroupName;
+    }
+
+    FileTime overrideLastModifiedTime() {
+        return overrideLastModifiedTime;
+    }
+
+    Integer overrideUid() {
+        return overrideUid;
+    }
+
+    String overrideUserName() {
+        return overrideUserName;
     }
 }

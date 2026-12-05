@@ -9,8 +9,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import org.codehaus.plexus.archiver.Archiver;
-import org.codehaus.plexus.archiver.zip.ZipArchiver;
+import org.codehaus.plexus.archivers.Archivers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -33,17 +32,13 @@ class ResourceEmitConfigurerIT {
 
         Path archivePath = tempDir.resolve("archive.zip");
 
-        Archiver archiver = new ZipArchiver();
-        DefaultArchiverSettings settings = new DefaultArchiverSettings();
+        ArchiverConfiguration configuration = ArchiverConfiguration.config(settings -> {
+            settings.addResource(ResourceScan.fromDirectory(dir1), emit -> emit.setPrefix("first/"));
 
-        settings.addResource(ResourceScan.fromDirectory(dir1), emit -> emit.setPrefix("first/"));
+            settings.addResource(ResourceScan.fromDirectory(dir2), emit -> emit.setPrefix("second/"));
+        });
 
-        settings.addResource(ResourceScan.fromDirectory(dir2), emit -> emit.setPrefix("second/"));
-
-        settings.apply(archiver);
-
-        archiver.setDestFile(archivePath.toFile());
-        archiver.createArchive();
+        Archivers.createArchiver(configuration).createArchive(archivePath);
 
         try (ZipFile zip = new ZipFile(archivePath.toFile())) {
             assertFileContents(
@@ -65,25 +60,21 @@ class ResourceEmitConfigurerIT {
 
         Path archivePath = tempDir.resolve("archive.zip");
 
-        Archiver archiver = new ZipArchiver();
-        DefaultArchiverSettings settings = new DefaultArchiverSettings();
+        ArchiverConfiguration configuration = ArchiverConfiguration.config(settings -> {
+            // First resource: include empty directories
+            settings.addResource(ResourceScan.fromDirectory(dir1), emit -> {
+                emit.setPrefix("with-empty/");
+                emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.INCLUDE);
+            });
 
-        // First resource: include empty directories
-        settings.addResource(ResourceScan.fromDirectory(dir1), emit -> {
-            emit.setPrefix("with-empty/");
-            emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.INCLUDE);
+            // Second resource: exclude empty directories
+            settings.addResource(ResourceScan.fromDirectory(dir2), emit -> {
+                emit.setPrefix("no-empty/");
+                emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.EXCLUDE);
+            });
         });
 
-        // Second resource: exclude empty directories
-        settings.addResource(ResourceScan.fromDirectory(dir2), emit -> {
-            emit.setPrefix("no-empty/");
-            emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.EXCLUDE);
-        });
-
-        settings.apply(archiver);
-
-        archiver.setDestFile(archivePath.toFile());
-        archiver.createArchive();
+        Archivers.createArchiver(configuration).createArchive(archivePath);
 
         try (ZipFile zip = new ZipFile(archivePath.toFile())) {
             assertFileContents(
@@ -113,18 +104,15 @@ class ResourceEmitConfigurerIT {
 
         Path archivePath = tempDir.resolve("archive.zip");
 
-        Archiver archiver = new ZipArchiver();
-        DefaultArchiverSettings settings = new DefaultArchiverSettings();
-        settings.addResource(ResourceScan.fromDirectory(data), emit -> emit.setPrefix("data/"));
+        ArchiverConfiguration configuration = ArchiverConfiguration.config(settings -> {
+            settings.addResource(ResourceScan.fromDirectory(data), emit -> emit.setPrefix("data/"));
 
-        settings.addResource(ResourceScan.fromDirectory(config), emit -> emit.setPrefix("config/"));
+            settings.addResource(ResourceScan.fromDirectory(config), emit -> emit.setPrefix("config/"));
 
-        settings.addResource(ResourceScan.fromDirectory(scripts), emit -> emit.setPrefix("scripts/"));
+            settings.addResource(ResourceScan.fromDirectory(scripts), emit -> emit.setPrefix("scripts/"));
+        });
 
-        settings.apply(archiver);
-
-        archiver.setDestFile(archivePath.toFile());
-        archiver.createArchive();
+        Archivers.createArchiver(configuration).createArchive(archivePath);
 
         try (ZipFile zip = new ZipFile(archivePath.toFile())) {
             assertFileContents(

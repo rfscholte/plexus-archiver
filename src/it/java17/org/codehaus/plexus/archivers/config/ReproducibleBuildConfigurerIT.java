@@ -16,8 +16,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import org.codehaus.plexus.archiver.Archiver;
-import org.codehaus.plexus.archiver.zip.ZipArchiver;
+import org.codehaus.plexus.archivers.Archivers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -40,8 +39,6 @@ class ReproducibleBuildConfigurerIT {
         Path archivePath = tempDir.resolve("archive.zip");
         FileTime ts = FileTime.from(Instant.parse("2020-01-01T00:00:00Z"));
 
-        Archiver archiver = new ZipArchiver();
-
         ArchiverConfiguration configuration = ArchiverConfiguration.reproducible(rb -> {
                     rb.setOverrideLastModifiedTime(ts);
                     rb.setFilenameComparator(String::compareTo);
@@ -54,10 +51,7 @@ class ReproducibleBuildConfigurerIT {
                     as.addResource(ResourceScan.fromDirectory(sourceDir), emit -> emit.setPrefix("root/"));
                 });
 
-        configuration.applyOn(archiver);
-
-        archiver.setDestFile(archivePath.toFile());
-        archiver.createArchive();
+        Archivers.createArchiver(configuration).createArchive(archivePath);
 
         try (ZipFile zip = new ZipFile(archivePath.toFile())) {
             assertFileContents(
@@ -122,13 +116,11 @@ class ReproducibleBuildConfigurerIT {
 
         Path archivePath = tempDir.resolve("archive.zip");
 
-        Archiver archiver = new ZipArchiver();
-        DefaultArchiverSettings as = new DefaultArchiverSettings();
-        as.addResource(ResourceScan.fromDirectory(sourceDir), emit -> {});
-        as.apply(archiver);
+        ArchiverConfiguration configuration = ArchiverConfiguration.config(as -> {
+            as.addResource(ResourceScan.fromDirectory(sourceDir), emit -> {});
+        });
 
-        archiver.setDestFile(archivePath.toFile());
-        archiver.createArchive();
+        Archivers.createArchiver(configuration).createArchive(archivePath);
 
         try (ZipFile zip = new ZipFile(archivePath.toFile())) {
             assertFileContents(zip, Map.of("file.txt", "content"));
@@ -136,8 +128,6 @@ class ReproducibleBuildConfigurerIT {
     }
 
     private static void createReproducibleZip(Path sourceDir, Path archivePath, FileTime ts) throws Exception {
-        Archiver archiver = new ZipArchiver();
-
         ArchiverConfiguration configuration = ArchiverConfiguration.reproducible(rb -> {
                     rb.setOverrideLastModifiedTime(ts);
                     rb.setFilenameComparator(String::compareTo);
@@ -149,10 +139,8 @@ class ReproducibleBuildConfigurerIT {
                 .config(as -> {
                     as.addResource(ResourceScan.fromDirectory(sourceDir), emit -> {});
                 });
-        configuration.applyOn(archiver);
 
-        archiver.setDestFile(archivePath.toFile());
-        archiver.createArchive();
+        Archivers.createArchiver(configuration).createArchive(archivePath);
     }
 
     private static void assertFileContents(ZipFile zip, Map<String, String> expected) throws IOException {

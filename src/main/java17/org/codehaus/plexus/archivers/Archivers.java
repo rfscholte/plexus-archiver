@@ -18,6 +18,7 @@ import org.codehaus.plexus.archiver.manager.FileNames;
 import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
 import org.codehaus.plexus.archiver.manager.PlexusIoResourceCollectionFactory;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
+import org.codehaus.plexus.archivers.config.ConfiguringArchiverFactory;
 import org.codehaus.plexus.archivers.config.ConfiguringUnArchiverFactory;
 import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
@@ -62,13 +63,15 @@ public final class Archivers {
                     .findFirst()
                     .orElseThrow(() -> new NoSuchArchiverException(format));
 
-            Archiver archiver = provider.newArchiver();
+            DefaultResourceCollectionRegistry registry =
+                    new DefaultResourceCollectionRegistry(plexusIoResourceCollections(lookup));
+
+            Archiver archiver = new ConfiguringArchiverFactory(provider, registry).newArchiver(configuration);
             if (archiver instanceof AbstractArchiver aa) {
                 Map<String, PlexusIoResourceCollectionFactory> resourceCollectionFactories =
                         plexusIoResourceCollections(lookup);
                 aa.setResourceCollectionRegistry(new DefaultResourceCollectionRegistry(resourceCollectionFactories));
             }
-            configuration.applyOn(archiver);
             archiver.setDestFile(destFile.toFile());
             archiver.createArchive();
         };

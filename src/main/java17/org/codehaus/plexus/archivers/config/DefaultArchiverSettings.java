@@ -16,28 +16,21 @@
  */
 package org.codehaus.plexus.archivers.config;
 
-import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermission;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Consumer;
 
-import org.codehaus.plexus.archiver.ArchivedFileSet;
-import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.BaseFileSet;
-import org.codehaus.plexus.archiver.FileSet;
 import org.codehaus.plexus.archiver.util.AbstractFileSet;
 
 final class DefaultArchiverSettings implements ArchiverSettings {
 
-    private List<BaseFileSet> baseFileSets = new ArrayList<BaseFileSet>();
-    private Optional<Path> destFile = Optional.empty();
-    private Optional<EmptyDirectoryHandling> emptyDirectoryHandling = Optional.empty();
-    private Optional<ArchiveCreation> archiveCreation = Optional.empty();
-    private Optional<DuplicateHandling> duplicateHandling = Optional.empty();
-    private Optional<PermissionPolicy> permissionPolicy = Optional.empty();
+    private final List<BaseFileSet> baseFileSets = new ArrayList<>();
+    private EmptyDirectoryHandling emptyDirectoryHandling;
+    private ArchiveCreation archiveCreation;
+    private DuplicateHandling duplicateHandling;
+    private PermissionPolicy permissionPolicy;
 
     @Override
     public void addResource(ResourceScan scan, Consumer<ResourceEmitSettings> emit) {
@@ -63,128 +56,41 @@ final class DefaultArchiverSettings implements ArchiverSettings {
 
     @Override
     public void setEmptyDirectoryHandling(EmptyDirectoryHandling handling) {
-        this.emptyDirectoryHandling = Optional.of(handling);
+        this.emptyDirectoryHandling = handling;
     }
 
     @Override
     public void setArchiveCreation(ArchiveCreation archiveCreation) {
-        this.archiveCreation = Optional.of(archiveCreation);
+        this.archiveCreation = archiveCreation;
     }
 
     @Override
     public void setDuplicateHandling(DuplicateHandling duplicateHandling) {
-        this.duplicateHandling = Optional.of(duplicateHandling);
+        this.duplicateHandling = duplicateHandling;
     }
 
     @Override
     public void setPermissionPolicy(PermissionPolicy policy) {
-        this.permissionPolicy = Optional.of(policy);
+        this.permissionPolicy = policy;
     }
 
-    private void applyIgnorePolicy(Archiver archiver) {
-        archiver.setIgnorePermissions(true);
-        archiver.setUmask(-1);
+    List<BaseFileSet> fileSets() {
+        return List.copyOf(baseFileSets);
     }
 
-    private void applyUmaskPolicy(Archiver archiver, UmaskPermissionPolicy policy) {
-        archiver.setUmask(toMode(policy.mask()));
+    EmptyDirectoryHandling emptyDirectoryHandling() {
+        return emptyDirectoryHandling;
     }
 
-    private void applyEntryModesPolicy(Archiver archiver, EntryModesPermissionPolicy policy) {
-        archiver.setUmask(-1);
-        applyFileMode(archiver, policy.files());
-        applyDirectoryMode(archiver, policy.directories());
+    ArchiveCreation archiveCreation() {
+        return archiveCreation;
     }
 
-    private void applyFileMode(Archiver archiver, FileMode fileMode) {
-        if (fileMode instanceof OverrideFileMode mode) {
-            archiver.setFileMode(toMode(mode.permissions()));
-        }
-        if (fileMode instanceof FallbackFileMode mode) {
-            archiver.setDefaultFileMode(toMode(mode.permissions()));
-            return;
-        }
-        if (!(fileMode instanceof InheritedFileMode)) {
-            throw new IncompatibleClassChangeError("Unsupported FileMode implementation: "
-                    + fileMode.getClass().getName());
-        }
+    DuplicateHandling duplicateHandling() {
+        return duplicateHandling;
     }
 
-    private void applyDirectoryMode(Archiver archiver, DirectoryMode directoryMode) {
-        if (directoryMode instanceof OverrideDirectoryMode mode) {
-            archiver.setDirectoryMode(toMode(mode.permissions()));
-            return;
-        }
-        if (directoryMode instanceof FallbackDirectoryMode mode) {
-            archiver.setDefaultDirectoryMode(toMode(mode.permissions()));
-            return;
-        }
-        if (!(directoryMode instanceof InheritedDirectoryMode)) {
-            throw new IncompatibleClassChangeError("Unsupported DirectoryMode implementation: "
-                    + directoryMode.getClass().getName());
-        }
-    }
-
-    private static int toMode(FilePermissions filePermissions) {
-        if (filePermissions instanceof PosixPermissions permissions) {
-            int mode = 0;
-            for (PosixFilePermission permission : permissions.permissions()) {
-                mode |= switch (permission) {
-                    case OWNER_READ -> 0400;
-                    case OWNER_WRITE -> 0200;
-                    case OWNER_EXECUTE -> 0100;
-                    case GROUP_READ -> 0040;
-                    case GROUP_WRITE -> 0020;
-                    case GROUP_EXECUTE -> 0010;
-                    case OTHERS_READ -> 0004;
-                    case OTHERS_WRITE -> 0002;
-                    case OTHERS_EXECUTE -> 0001;
-                };
-            }
-            return mode;
-        }
-
-        if (filePermissions instanceof ModePermissions permissions) {
-            return permissions.mode();
-        }
-
-        throw new IncompatibleClassChangeError("Unsupported FilePermissions implementation: "
-                + filePermissions.getClass().getName());
-    }
-
-    void apply(Archiver archiver) {
-        destFile.map(Path::toFile).ifPresent(archiver::setDestFile);
-        emptyDirectoryHandling.ifPresent(h -> archiver.setIncludeEmptyDirs(h == EmptyDirectoryHandling.INCLUDE));
-        archiveCreation.ifPresent(h -> archiver.setForced(h == ArchiveCreation.ALWAYS));
-        duplicateHandling.ifPresent(h -> {
-            String behavior = h == DuplicateHandling.ADD
-                    ? Archiver.DUPLICATES_ADD
-                    : h == DuplicateHandling.PRESERVE
-                            ? Archiver.DUPLICATES_PRESERVE
-                            : h == DuplicateHandling.SKIP ? Archiver.DUPLICATES_SKIP : Archiver.DUPLICATES_FAIL;
-            archiver.setDuplicateBehavior(behavior);
-        });
-        permissionPolicy.ifPresent(policy -> {
-            if (policy instanceof IgnorePermissionPolicy) {
-                applyIgnorePolicy(archiver);
-                return;
-            }
-            if (policy instanceof UmaskPermissionPolicy umaskPolicy) {
-                applyUmaskPolicy(archiver, umaskPolicy);
-                return;
-            }
-            if (policy instanceof EntryModesPermissionPolicy entryModesPolicy) {
-                applyEntryModesPolicy(archiver, entryModesPolicy);
-                return;
-            }
-        });
-
-        for (BaseFileSet baseFileSet : baseFileSets) {
-            if (baseFileSet instanceof FileSet s) {
-                archiver.addFileSet(s);
-            } else if (baseFileSet instanceof ArchivedFileSet s) {
-                archiver.addArchivedFileSet(s);
-            }
-        }
+    PermissionPolicy permissionPolicy() {
+        return permissionPolicy;
     }
 }
