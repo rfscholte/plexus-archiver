@@ -1,0 +1,213 @@
+package org.codehaus.plexus.archivers.config;
+
+import java.nio.file.attribute.PosixFilePermission;
+import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+import org.codehaus.plexus.archiver.AbstractArchiver;
+import org.codehaus.plexus.archiver.Archiver;
+import org.codehaus.plexus.archiver.manager.ResourceCollectionRegistry;
+import org.codehaus.plexus.archiver.util.AbstractFileSet;
+import org.codehaus.plexus.archiver.util.DefaultArchivedFileSet;
+import org.codehaus.plexus.archiver.util.DefaultFileSet;
+import org.codehaus.plexus.archivers.provider.ArchiverProvider;
+import org.codehaus.plexus.components.io.fileselectors.FileSelector;
+
+public final class ConfiguringArchiverFactory {
+
+    private final ArchiverProvider provider;
+    private final Supplier<ResourceCollectionRegistry> registry;
+
+    public ConfiguringArchiverFactory(ArchiverProvider provider, Supplier<ResourceCollectionRegistry> registry) {
+        this.provider = Objects.requireNonNull(provider, "provider");
+        this.registry = Objects.requireNonNull(registry, "registry");
+    }
+
+    public Archiver newArchiver(ArchiverConfiguration configuration) {
+        Objects.requireNonNull(configuration, "configuration");
+        if (!(configuration instanceof DefaultArchiverConfiguration config)) {
+            throw new IncompatibleClassChangeError("Unsupported ArchiverConfiguration implementation: "
+                    + configuration.getClass().getName());
+        }
+        Archiver archiver = provider.newArchiver();
+        if (config.reproducibleBuildSettings() != null) {
+            reproducible(archiver).accept(config.reproducibleBuildSettings());
+        }
+
+        DefaultArchiverSettings settings = config.archiverSettings();
+        if (settings.emptyDirectoryHandling() != null) {
+            archiver.setIncludeEmptyDirs(settings.emptyDirectoryHandling() == EmptyDirectoryHandling.INCLUDE);
+        }
+        if (settings.archiveCreation() != null) {
+            archiver.setForced(settings.archiveCreation() == ArchiveCreation.ALWAYS);
+        }
+        if (settings.duplicateHandling() != null) {
+            archiver.setDuplicateBehavior(toDuplicateBehavior(settings.duplicateHandling()));
+        }
+        if (settings.permissionPolicy() != null) {
+            permissions(archiver).accept(settings.permissionPolicy());
+        }
+        settings.resources().forEach(resource -> addResource(archiver, resource));
+
+        config.finalizationPolicies().forEach(finalizer(archiver));
+        return archiver;
+    }
+
+    private static Consumer<DefaultReproducibleBuildSettings> reproducible(Archiver archiver) {
+        return settings -> {
+            if (settings.filenameComparator() != null) {
+                archiver.setFilenameComparator(settings.filenameComparator());
+            }
+            if (settings.overrideGid() != null) {
+                archiver.setOverrideGid(settings.overrideGid());
+            }
+            if (settings.overrideGroupName() != null) {
+                archiver.setOverrideGroupName(settings.overrideGroupName());
+            }
+            if (settings.overrideLastModifiedTime() != null) {
+                archiver.configureReproducibleBuild(settings.overrideLastModifiedTime());
+            }
+            if (settings.overrideUid() != null) {
+                archiver.setOverrideUid(settings.overrideUid());
+            }
+            if (settings.overrideUserName() != null) {
+                archiver.setOverrideUserName(settings.overrideUserName());
+            }
+        };
+    }
+
+    private static String toDuplicateBehavior(DuplicateHandling handling) {
+        if (handling == DuplicateHandling.ADD) {
+            return Archiver.DUPLICATES_ADD;
+        }
+        if (handling == DuplicateHandling.PRESERVE) {
+            return Archiver.DUPLICATES_PRESERVE;
+        }
+        if (handling == DuplicateHandling.SKIP) {
+            return Archiver.DUPLICATES_SKIP;
+        }
+        return Archiver.DUPLICATES_FAIL;
+    }
+
+    private static Consumer<PermissionPolicy> permissions(Archiver archiver) {
+        return policy -> {
+            if (policy instanceof IgnorePermissionPolicy) {
+                archiver.setIgnorePermissions(true);
+                archiver.setUmask(-1);
+            } else if (policy instanceof UmaskPermissionPolicy umask) {
+                archiver.setUmask(toMode(umask.mask()));
+            } else if (policy instanceof EntryModesPermissionPolicy entryModes) {
+                archiver.setUmask(-1);
+                fileMode(archiver).accept(entryModes.files());
+                directoryMode(archiver).accept(entryModes.directories());
+            } else {
+                throw new IncompatibleClassChangeError("Unsupported PermissionPolicy implementation: "
+                        + policy.getClass().getName());
+            }
+        };
+    }
+
+    private static Consumer<FileMode> fileMode(Archiver archiver) {
+        return mode -> {
+            if (mode instanceof OverrideFileMode m) {
+                archiver.setFileMode(toMode(m.permissions()));
+            } else if (mode instanceof FallbackFileMode m) {
+                archiver.setDefaultFileMode(toMode(m.permissions()));
+            } else if (!(mode instanceof InheritedFileMode)) {
+                throw new IncompatibleClassChangeError("Unsupported FileMode implementation: "
+                        + mode.getClass().getName());
+            }
+        };
+    }
+
+    private static Consumer<DirectoryMode> directoryMode(Archiver archiver) {
+        return mode -> {
+            if (mode instanceof OverrideDirectoryMode m) {
+                archiver.setDirectoryMode(toMode(m.permissions()));
+            } else if (mode instanceof FallbackDirectoryMode m) {
+                archiver.setDefaultDirectoryMode(toMode(m.permissions()));
+            } else if (!(mode instanceof InheritedDirectoryMode)) {
+                throw new IncompatibleClassChangeError("Unsupported DirectoryMode implementation: "
+                        + mode.getClass().getName());
+            }
+        };
+    }
+
+    private void addResource(Archiver archiver, DefaultArchiverSettings.Resource resource) {
+        if (resource.scan() instanceof DefaultDirectoryResourceScan scan) {
+            DefaultFileSet fileSet = new DefaultFileSet(scan.directory().toFile());
+            fileSet.setFileSelectors(new FileSelector[] {FileSelectors.from(scan.directory(), scan.matcher())});
+            emit(fileSet, resource.emit());
+            archiver.addFileSet(fileSet);
+        } else if (resource.scan() instanceof DefaultArchiveResourceScan scan) {
+            DefaultArchivedFileSet fileSet =
+                    new DefaultArchivedFileSet(scan.archive().toFile());
+            // Exclusions are evaluated by the matcher, including any standard exclusions.
+            // Disable legacy exclusions so they cannot override the matcher's result.
+            fileSet.usingDefaultExcludes(false);
+            ArchiveEntryMatcher matcher = scan.matcher();
+            fileSet.setFileSelectors(
+                    new FileSelector[] {fileInfo -> matcher.matches(new FileInfoArchiveEntry(fileInfo))});
+            emit(fileSet, resource.emit());
+            if (archiver instanceof AbstractArchiver abstractArchiver) {
+                abstractArchiver.setResourceCollectionRegistry(registry.get());
+            }
+            archiver.addArchivedFileSet(fileSet);
+        } else {
+            throw new IncompatibleClassChangeError("Unsupported ResourceScan implementation: "
+                    + resource.scan().getClass().getName());
+        }
+    }
+
+    private static void emit(AbstractFileSet<?> fileSet, DefaultResourceEmitSettings emit) {
+        if (emit.prefix() != null) {
+            fileSet.setPrefix(emit.prefix());
+        }
+        if (emit.emptyDirectoryHandling() != null) {
+            fileSet.setIncludingEmptyDirectories(emit.emptyDirectoryHandling() == EmptyDirectoryHandling.INCLUDE);
+        }
+        if (emit.fileMappers() != null) {
+            fileSet.setFileMappers(emit.fileMappers());
+        }
+        if (emit.streamTransformer() != null) {
+            fileSet.setStreamTransformer(emit.streamTransformer());
+        }
+    }
+
+    private static Consumer<ArchiverFinalizationPolicy> finalizer(Archiver archiver) {
+        return policy -> {
+            if (policy instanceof DotFileDirectoryFinalizationPolicy dot) {
+                archiver.setDotFileDirectory(dot.directory().toFile());
+            } else {
+                throw new IncompatibleClassChangeError("Unsupported ArchiverFinalizationPolicy implementation: "
+                        + policy.getClass().getName());
+            }
+        };
+    }
+
+    private static int toMode(FilePermissions filePermissions) {
+        if (filePermissions instanceof PosixPermissions permissions) {
+            int mode = 0;
+            for (PosixFilePermission permission : permissions.permissions()) {
+                mode |= switch (permission) {
+                    case OWNER_READ -> 0400;
+                    case OWNER_WRITE -> 0200;
+                    case OWNER_EXECUTE -> 0100;
+                    case GROUP_READ -> 0040;
+                    case GROUP_WRITE -> 0020;
+                    case GROUP_EXECUTE -> 0010;
+                    case OTHERS_READ -> 0004;
+                    case OTHERS_WRITE -> 0002;
+                    case OTHERS_EXECUTE -> 0001;
+                };
+            }
+            return mode;
+        }
+        if (filePermissions instanceof ModePermissions permissions) {
+            return permissions.mode();
+        }
+        throw new IncompatibleClassChangeError("Unsupported FilePermissions implementation: "
+                + filePermissions.getClass().getName());
+    }
+}
