@@ -28,14 +28,23 @@ public final class Archivers {
      */
     @Nonnull
     public static ArchiveCreator createArchiver(ArchiverConfiguration configuration) {
-        return createArchiver(configuration, ServiceLoader.load(ArchiverProvider.class));
+        return createArchiver(
+                configuration, ServiceLookup.of(Thread.currentThread().getContextClassLoader()));
     }
 
-    public static ArchiveCreator createArchiver(
-            ArchiverConfiguration configuration, ServiceLoader<ArchiverProvider> providers) {
-        Objects.requireNonNull(configuration, "configuration");
-        Objects.requireNonNull(providers, "providers");
+    public static ArchiveCreator createArchiver(ArchiverConfiguration configuration, ClassLoader classLoader) {
+        return createArchiver(configuration, ServiceLookup.of(classLoader));
+    }
 
+    public static ArchiveCreator createArchiver(ArchiverConfiguration configuration, ModuleLayer moduleLayer) {
+        return createArchiver(configuration, ServiceLookup.of(moduleLayer));
+    }
+
+    private static ArchiveCreator createArchiver(ArchiverConfiguration configuration, ServiceLookup lookup) {
+        Objects.requireNonNull(configuration, "configuration");
+        Objects.requireNonNull(lookup, "lookup");
+
+        ServiceLoader<ArchiverProvider> providers = lookup.load(ArchiverProvider.class);
         return destFile -> {
             Objects.requireNonNull(destFile, "destFile");
             String format = FileNames.getFileExtension(destFile);
@@ -59,15 +68,23 @@ public final class Archivers {
      * @since 5.0.0
      */
     public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration) {
-        return createUnArchiver(configuration, ServiceLoader.load(UnArchiverProvider.class));
+        return createUnArchiver(
+                configuration, ServiceLookup.of(Thread.currentThread().getContextClassLoader()));
     }
 
-    @Nonnull
-    public static ArchiveExtractor createUnArchiver(
-            UnArchiverConfiguration configuration, ServiceLoader<UnArchiverProvider> providers) {
-        Objects.requireNonNull(configuration, "configuration");
-        Objects.requireNonNull(providers, "providers");
+    public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration, ClassLoader classLoader) {
+        return createUnArchiver(configuration, ServiceLookup.of(classLoader));
+    }
 
+    public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration, ModuleLayer moduleLayer) {
+        return createUnArchiver(configuration, ServiceLookup.of(moduleLayer));
+    }
+
+    private static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration, ServiceLookup lookup) {
+        Objects.requireNonNull(configuration, "configuration");
+        Objects.requireNonNull(lookup, "lookup");
+
+        ServiceLoader<UnArchiverProvider> providers = lookup.load(UnArchiverProvider.class);
         return srcFile -> {
             Objects.requireNonNull(srcFile, "srcFile");
             String format = FileNames.getFileExtension(srcFile);
