@@ -3,18 +3,25 @@ package org.codehaus.plexus.archivers;
 import javax.annotation.Nonnull;
 
 import java.io.IOException;
+import java.util.Map;
 import java.util.Objects;
 import java.util.ServiceLoader;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
+import org.codehaus.plexus.archiver.AbstractArchiver;
 import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.ArchiverException;
 import org.codehaus.plexus.archiver.UnArchiver;
+import org.codehaus.plexus.archiver.manager.DefaultResourceCollectionRegistry;
 import org.codehaus.plexus.archiver.manager.FileNames;
 import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
+import org.codehaus.plexus.archiver.manager.PlexusIoResourceCollectionFactory;
 import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
 import org.codehaus.plexus.archivers.config.ConfiguringUnArchiverFactory;
 import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
+import org.codehaus.plexus.archivers.provider.PlexusIoResourceCollectionProvider;
 import org.codehaus.plexus.archivers.provider.UnArchiverProvider;
 
 public final class Archivers {
@@ -56,10 +63,23 @@ public final class Archivers {
                     .orElseThrow(() -> new NoSuchArchiverException(format));
 
             Archiver archiver = provider.newArchiver();
+            if (archiver instanceof AbstractArchiver aa) {
+                Map<String, PlexusIoResourceCollectionFactory> resourceCollectionFactories =
+                        plexusIoResourceCollections(lookup);
+                aa.setResourceCollectionRegistry(new DefaultResourceCollectionRegistry(resourceCollectionFactories));
+            }
             configuration.applyOn(archiver);
             archiver.setDestFile(destFile.toFile());
             archiver.createArchive();
         };
+    }
+
+    private static Map<String, PlexusIoResourceCollectionFactory> plexusIoResourceCollections(ServiceLookup lookup) {
+        ServiceLoader<PlexusIoResourceCollectionProvider> serviceLoader =
+                lookup.load(PlexusIoResourceCollectionProvider.class);
+
+        return StreamSupport.stream(serviceLoader.spliterator(), false)
+                .collect(Collectors.toMap(PlexusIoResourceCollectionProvider::getName, provider -> provider));
     }
 
     /**
