@@ -3,7 +3,7 @@ package org.codehaus.plexus.archivers.config;
 import java.util.Objects;
 
 public sealed interface PermissionPolicy
-        permits IgnorePermissionPolicy, UmaskPermissionPolicy, EntryModesPermissionPolicy {
+        permits IgnorePermissionPolicy, PermissionPolicy.Umask, PermissionPolicy.EntryModes {
 
     PermissionPolicy IGNORE = new IgnorePermissionPolicy();
 
@@ -14,23 +14,34 @@ public sealed interface PermissionPolicy
     static PermissionPolicy modes(FileMode files, DirectoryMode directories) {
         return new EntryModesPermissionPolicy(files, directories);
     }
+
+    sealed interface Umask extends PermissionPolicy permits UmaskPermissionPolicy {
+        FilePermissions mask();
+    }
+
+    sealed interface EntryModes extends PermissionPolicy permits EntryModesPermissionPolicy {
+        FileMode files();
+
+        DirectoryMode directories();
+    }
 }
 
 final class IgnorePermissionPolicy implements PermissionPolicy {}
 
-final class UmaskPermissionPolicy implements PermissionPolicy {
+final class UmaskPermissionPolicy implements PermissionPolicy.Umask {
     private final FilePermissions mask;
 
     UmaskPermissionPolicy(FilePermissions mask) {
         this.mask = Objects.requireNonNull(mask, "mask");
     }
 
-    FilePermissions mask() {
+    @Override
+    public FilePermissions mask() {
         return mask;
     }
 }
 
-final class EntryModesPermissionPolicy implements PermissionPolicy {
+final class EntryModesPermissionPolicy implements PermissionPolicy.EntryModes {
     private final FileMode files;
     private final DirectoryMode directories;
 
@@ -39,11 +50,13 @@ final class EntryModesPermissionPolicy implements PermissionPolicy {
         this.directories = Objects.requireNonNull(directories, "directories");
     }
 
-    FileMode files() {
+    @Override
+    public FileMode files() {
         return files;
     }
 
-    DirectoryMode directories() {
+    @Override
+    public DirectoryMode directories() {
         return directories;
     }
 }

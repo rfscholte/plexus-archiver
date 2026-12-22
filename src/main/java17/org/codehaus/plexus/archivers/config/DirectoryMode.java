@@ -7,7 +7,8 @@ import java.util.Objects;
  *
  * @since 5.0.0
  */
-public sealed interface DirectoryMode permits InheritedDirectoryMode, OverrideDirectoryMode, FallbackDirectoryMode {
+public sealed interface DirectoryMode
+        permits InheritedDirectoryMode, DirectoryMode.OverrideMode, DirectoryMode.FallbackMode {
 
     /**
      * Preserve source permissions when available.
@@ -15,7 +16,7 @@ public sealed interface DirectoryMode permits InheritedDirectoryMode, OverrideDi
      *
      * This is the default policy.
      */
-    DirectoryMode INHERIT = new InheritedDirectoryMode();
+    static DirectoryMode INHERIT = new InheritedDirectoryMode();
 
     /**
      * Replace source permissions with the supplied permissions.
@@ -31,17 +32,25 @@ public sealed interface DirectoryMode permits InheritedDirectoryMode, OverrideDi
     static DirectoryMode fallback(FilePermissions permissions) {
         return new FallbackDirectoryMode(permissions);
     }
+
+    sealed interface OverrideMode extends DirectoryMode permits OverrideDirectoryMode {
+        FilePermissions permissions();
+    }
+
+    sealed interface FallbackMode extends DirectoryMode permits FallbackDirectoryMode {
+        FilePermissions permissions();
+    }
 }
 
 record InheritedDirectoryMode() implements DirectoryMode {}
 
-record OverrideDirectoryMode(FilePermissions permissions) implements DirectoryMode {
+record OverrideDirectoryMode(FilePermissions permissions) implements DirectoryMode.OverrideMode {
     OverrideDirectoryMode {
         Objects.requireNonNull(permissions, "permissions");
     }
 }
 
-record FallbackDirectoryMode(FilePermissions permissions) implements DirectoryMode {
+record FallbackDirectoryMode(FilePermissions permissions) implements DirectoryMode.FallbackMode {
     FallbackDirectoryMode {
         Objects.requireNonNull(permissions, "permissions");
     }

@@ -95,9 +95,9 @@ public final class ConfiguringArchiverFactory {
             if (policy instanceof IgnorePermissionPolicy) {
                 archiver.setIgnorePermissions(true);
                 archiver.setUmask(-1);
-            } else if (policy instanceof UmaskPermissionPolicy umask) {
+            } else if (policy instanceof PermissionPolicy.Umask umask) {
                 archiver.setUmask(toMode(umask.mask()));
-            } else if (policy instanceof EntryModesPermissionPolicy entryModes) {
+            } else if (policy instanceof PermissionPolicy.EntryModes entryModes) {
                 archiver.setUmask(-1);
                 fileMode(archiver).accept(entryModes.files());
                 directoryMode(archiver).accept(entryModes.directories());
@@ -110,11 +110,11 @@ public final class ConfiguringArchiverFactory {
 
     private static Consumer<FileMode> fileMode(Archiver archiver) {
         return mode -> {
-            if (mode instanceof OverrideFileMode m) {
+            if (mode instanceof FileMode.OverrideMode m) {
                 archiver.setFileMode(toMode(m.permissions()));
-            } else if (mode instanceof FallbackFileMode m) {
+            } else if (mode instanceof FileMode.FallbackMode m) {
                 archiver.setDefaultFileMode(toMode(m.permissions()));
-            } else if (!(mode instanceof InheritedFileMode)) {
+            } else if (!(mode == FileMode.INHERIT)) {
                 throw new IncompatibleClassChangeError("Unsupported FileMode implementation: "
                         + mode.getClass().getName());
             }
@@ -123,7 +123,7 @@ public final class ConfiguringArchiverFactory {
 
     private static Consumer<DirectoryMode> directoryMode(Archiver archiver) {
         return mode -> {
-            if (mode instanceof OverrideDirectoryMode m) {
+            if (mode instanceof DirectoryMode.OverrideMode m) {
                 archiver.setDirectoryMode(toMode(m.permissions()));
             } else if (mode instanceof FallbackDirectoryMode m) {
                 archiver.setDefaultDirectoryMode(toMode(m.permissions()));
@@ -187,7 +187,7 @@ public final class ConfiguringArchiverFactory {
     }
 
     private static int toMode(FilePermissions filePermissions) {
-        if (filePermissions instanceof PosixPermissions permissions) {
+        if (filePermissions instanceof FilePermissions.Posix permissions) {
             int mode = 0;
             for (PosixFilePermission permission : permissions.permissions()) {
                 mode |= switch (permission) {
@@ -204,7 +204,7 @@ public final class ConfiguringArchiverFactory {
             }
             return mode;
         }
-        if (filePermissions instanceof ModePermissions permissions) {
+        if (filePermissions instanceof FilePermissions.Mode permissions) {
             return permissions.mode();
         }
         throw new IncompatibleClassChangeError("Unsupported FilePermissions implementation: "

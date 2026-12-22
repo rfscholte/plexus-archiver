@@ -30,7 +30,7 @@ import java.util.Set;
  *
  * @since 5.0.0
  */
-public abstract sealed class FilePermissions permits PosixPermissions, ModePermissions {
+public abstract sealed class FilePermissions permits FilePermissions.Posix, FilePermissions.Mode {
 
     FilePermissions() {}
 
@@ -41,7 +41,7 @@ public abstract sealed class FilePermissions permits PosixPermissions, ModePermi
      * @return a permission representation for archiver configuration
      */
     public static FilePermissions of(Set<PosixFilePermission> permissions) {
-        return new PosixPermissions(permissions);
+        return new Posix(permissions);
     }
 
     /**
@@ -57,7 +57,7 @@ public abstract sealed class FilePermissions permits PosixPermissions, ModePermi
      * @throws IllegalArgumentException if the string is not a valid POSIX symbolic permission value
      */
     public static FilePermissions parse(String symbolicPermissions) {
-        return new PosixPermissions(PosixFilePermissions.fromString(symbolicPermissions));
+        return new Posix(PosixFilePermissions.fromString(symbolicPermissions));
     }
 
     /**
@@ -70,44 +70,44 @@ public abstract sealed class FilePermissions permits PosixPermissions, ModePermi
      * @return a permission representation for archiver configuration
      */
     public static FilePermissions ofMode(int mode) {
-        return new ModePermissions(mode);
-    }
-}
-
-/**
- * POSIX-style permissions represented as a set of {@link PosixFilePermission} values.
- * <p>
- * This representation is useful when consumers already have permissions in Java NIO form.
- * </p>
- */
-final class PosixPermissions extends FilePermissions {
-    final Set<PosixFilePermission> permissions;
-
-    PosixPermissions(Set<PosixFilePermission> permissions) {
-        this.permissions = Set.copyOf(Objects.requireNonNull(permissions, "permissions"));
+        return new Mode(mode);
     }
 
-    public Set<PosixFilePermission> permissions() {
-        return permissions;
-    }
-}
+    /**
+     * POSIX-style permissions represented as a set of {@link PosixFilePermission} values.
+     * <p>
+     * This representation is useful when consumers already have permissions in Java NIO form.
+     * </p>
+     */
+    public static final class Posix extends FilePermissions {
+        private final Set<PosixFilePermission> permissions;
 
-/**
- * Numeric archive permissions represented as a Unix-style mode value.
- * <p>
- * The mode is typically expressed using the familiar octal notation, such as {@code 0644} or {@code 0755}.
- * This is the most convenient form for archive configuration because archive tools usually work with mode bits
- * rather than full filesystem permission models.
- * </p>
- */
-final class ModePermissions extends FilePermissions {
-    final int mode;
+        private Posix(Set<PosixFilePermission> permissions) {
+            this.permissions = Set.copyOf(Objects.requireNonNull(permissions, "permissions"));
+        }
 
-    public ModePermissions(int mode) {
-        this.mode = mode;
+        public Set<PosixFilePermission> permissions() {
+            return permissions;
+        }
     }
 
-    int mode() {
-        return mode;
+    /**
+     * Numeric archive permissions represented as a Unix-style mode value.
+     * <p>
+     * The mode is typically expressed using the familiar octal notation, such as {@code 0644} or {@code 0755}.
+     * This is the most convenient form for archive configuration because archive tools usually work with mode bits
+     * rather than full filesystem permission models.
+     * </p>
+     */
+    public static final class Mode extends FilePermissions {
+        private final int mode;
+
+        private Mode(int mode) {
+            this.mode = mode;
+        }
+
+        public int mode() {
+            return mode;
+        }
     }
 }
