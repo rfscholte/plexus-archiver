@@ -16,12 +16,16 @@ public sealed interface ResourceScan {
     sealed interface DirectoryScan extends ResourceScan permits DefaultDirectoryResourceScan {
         Path directory();
 
-        DirectoryScan matcher(PathMatcher matcher);
+        PathMatcher matcher();
+
+        DirectoryScan matching(PathMatcher matcher);
     }
 
     sealed interface ArchiveScan extends ResourceScan permits DefaultArchiveResourceScan {
         Path archive();
 
-        ArchiveScan matcher(ArchiveEntryMatcher matcher);
+        ArchiveEntryMatcher matcher();
+
+        ArchiveScan matching(ArchiveEntryMatcher matcher);
     }
 }

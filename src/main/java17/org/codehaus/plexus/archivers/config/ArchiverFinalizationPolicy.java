@@ -17,15 +17,26 @@
 package org.codehaus.plexus.archivers.config;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 /**
  * Archive finalization policies.
  *
  * @since 5.0.0
  */
-public sealed interface ArchiverFinalizationPolicy permits DotFileDirectoryFinalizationPolicy {
+public sealed interface ArchiverFinalizationPolicy permits ArchiverFinalizationPolicy.DotFileDirectory {
 
     static ArchiverFinalizationPolicy dotFileDirectory(Path directory) {
         return new DotFileDirectoryFinalizationPolicy(directory);
+    }
+
+    sealed interface DotFileDirectory extends ArchiverFinalizationPolicy permits DotFileDirectoryFinalizationPolicy {
+        Path directory();
+    }
+}
+
+record DotFileDirectoryFinalizationPolicy(Path directory) implements ArchiverFinalizationPolicy.DotFileDirectory {
+    DotFileDirectoryFinalizationPolicy {
+        Objects.requireNonNull(directory, "directory");
     }
 }

@@ -7,16 +7,21 @@ import java.util.Objects;
 final class DefaultDirectoryResourceScan implements ResourceScan.DirectoryScan {
 
     private final Path directory;
-    private PathMatcher matcher = path -> true;
+    private final PathMatcher matcher;
+    ;
 
     DefaultDirectoryResourceScan(Path directory) {
+        this(directory, path -> true);
+    }
+
+    private DefaultDirectoryResourceScan(Path directory, PathMatcher matcher) {
         this.directory = Objects.requireNonNull(directory, "directory");
+        this.matcher = Objects.requireNonNull(matcher, "matcher");
     }
 
     @Override
-    public DefaultDirectoryResourceScan matcher(PathMatcher matcher) {
-        this.matcher = Objects.requireNonNull(matcher, "matcher");
-        return this;
+    public DefaultDirectoryResourceScan matching(PathMatcher matcher) {
+        return new DefaultDirectoryResourceScan(directory, matcher);
     }
 
     @Override
@@ -24,7 +29,8 @@ final class DefaultDirectoryResourceScan implements ResourceScan.DirectoryScan {
         return directory;
     }
 
-    PathMatcher matcher() {
+    @Override
+    public PathMatcher matcher() {
         return matcher;
     }
 }

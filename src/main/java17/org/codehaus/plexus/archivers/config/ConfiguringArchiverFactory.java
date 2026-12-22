@@ -92,7 +92,7 @@ public final class ConfiguringArchiverFactory {
 
     private static Consumer<PermissionPolicy> permissions(Archiver archiver) {
         return policy -> {
-            if (policy instanceof IgnorePermissionPolicy) {
+            if (policy == PermissionPolicy.IGNORE) {
                 archiver.setIgnorePermissions(true);
                 archiver.setUmask(-1);
             } else if (policy instanceof PermissionPolicy.Umask umask) {
@@ -127,7 +127,7 @@ public final class ConfiguringArchiverFactory {
                 archiver.setDirectoryMode(toMode(m.permissions()));
             } else if (mode instanceof FallbackDirectoryMode m) {
                 archiver.setDefaultDirectoryMode(toMode(m.permissions()));
-            } else if (!(mode instanceof InheritedDirectoryMode)) {
+            } else if (mode != DirectoryMode.INHERIT) {
                 throw new IncompatibleClassChangeError("Unsupported DirectoryMode implementation: "
                         + mode.getClass().getName());
             }
@@ -135,12 +135,12 @@ public final class ConfiguringArchiverFactory {
     }
 
     private void addResource(Archiver archiver, DefaultArchiverSettings.Resource resource) {
-        if (resource.scan() instanceof DefaultDirectoryResourceScan scan) {
+        if (resource.scan() instanceof ResourceScan.DirectoryScan scan) {
             DefaultFileSet fileSet = new DefaultFileSet(scan.directory().toFile());
             fileSet.setFileSelectors(new FileSelector[] {FileSelectors.from(scan.directory(), scan.matcher())});
             emit(fileSet, resource.emit());
             archiver.addFileSet(fileSet);
-        } else if (resource.scan() instanceof DefaultArchiveResourceScan scan) {
+        } else if (resource.scan() instanceof ResourceScan.ArchiveScan scan) {
             DefaultArchivedFileSet fileSet =
                     new DefaultArchivedFileSet(scan.archive().toFile());
             // Exclusions are evaluated by the matcher, including any standard exclusions.
@@ -177,7 +177,7 @@ public final class ConfiguringArchiverFactory {
 
     private static Consumer<ArchiverFinalizationPolicy> finalizer(Archiver archiver) {
         return policy -> {
-            if (policy instanceof DotFileDirectoryFinalizationPolicy dot) {
+            if (policy instanceof ArchiverFinalizationPolicy.DotFileDirectory dot) {
                 archiver.setDotFileDirectory(dot.directory().toFile());
             } else {
                 throw new IncompatibleClassChangeError("Unsupported ArchiverFinalizationPolicy implementation: "

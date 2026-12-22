@@ -50,7 +50,7 @@ class ArchiverProviderIT {
 
         ArchiverConfiguration config = ArchiverConfiguration.config(configurer -> configurer.addResource(
                 ResourceScan.fromDirectory(directory)
-                        .matcher(NamePatternBuilder.includes("**/*.txt")
+                        .matching(NamePatternBuilder.includes("**/*.txt")
                                 .excludes("**/ignored.txt")
                                 .caseSensitive(CaseSensitivity.INSENSITIVE)
                                 .standardExcludes(StandardExcludes.NONE)
@@ -84,7 +84,7 @@ class ArchiverProviderIT {
 
         ArchiverConfiguration config = ArchiverConfiguration.config(configurer -> configurer.addResource(
                 ResourceScan.fromArchive(archive)
-                        .matcher(NamePatternBuilder.includes("**/*.class")
+                        .matching(NamePatternBuilder.includes("**/*.class")
                                 .excludes("module-info.class")
                                 .caseSensitive(CaseSensitivity.PLATFORM_DEFAULT)
                                 .standardExcludes(StandardExcludes.NONE)
