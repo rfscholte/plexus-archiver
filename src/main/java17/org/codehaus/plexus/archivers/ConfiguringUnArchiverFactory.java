@@ -1,4 +1,4 @@
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers;
 
 import java.nio.file.Path;
 import java.util.Objects;
@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 import org.codehaus.plexus.archiver.UnArchiver;
+import org.codehaus.plexus.archivers.config.ExistingFileHandling;
+import org.codehaus.plexus.archivers.config.PermissionHandling;
 import org.codehaus.plexus.archivers.provider.UnArchiverProvider;
 import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Destination;
 import org.codehaus.plexus.components.io.filemappers.FileMapper;
@@ -19,9 +21,9 @@ public final class ConfiguringUnArchiverFactory {
         this.provider = Objects.requireNonNull(provider, "provider");
     }
 
-    public UnArchiver newUnArchiver(UnArchiverConfiguration configuration) {
+    public UnArchiver newUnArchiver(UnArchiverConfigurer configuration) {
         Objects.requireNonNull(configuration, "configuration");
-        if (!(configuration instanceof DefaultUnArchiverConfiguration config)) {
+        if (!(configuration instanceof DefaultUnArchiverConfigurer config)) {
             throw new IncompatibleClassChangeError("Unsupported UnArchiverConfiguration implementation: "
                     + configuration.getClass().getName());
         }

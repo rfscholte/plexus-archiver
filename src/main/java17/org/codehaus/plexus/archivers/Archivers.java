@@ -16,8 +16,6 @@ import org.codehaus.plexus.archiver.manager.DefaultResourceCollectionRegistry;
 import org.codehaus.plexus.archiver.manager.FileNames;
 import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
 import org.codehaus.plexus.archiver.manager.PlexusIoResourceCollectionFactory;
-import org.codehaus.plexus.archivers.config.ConfiguringUnArchiverFactory;
-import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
 import org.codehaus.plexus.archivers.provider.PlexusIoResourceCollectionProvider;
 import org.codehaus.plexus.archivers.provider.UnArchiverProvider;
@@ -81,20 +79,20 @@ public final class Archivers {
      *
      * @since 5.0.0
      */
-    public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration) {
+    public static ArchiveExtractor createUnArchiver(UnArchiverConfigurer configuration) {
         return createUnArchiver(
                 configuration, ServiceLookup.of(Thread.currentThread().getContextClassLoader()));
     }
 
-    public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration, ClassLoader classLoader) {
+    public static ArchiveExtractor createUnArchiver(UnArchiverConfigurer configuration, ClassLoader classLoader) {
         return createUnArchiver(configuration, ServiceLookup.of(classLoader));
     }
 
-    public static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration, ModuleLayer moduleLayer) {
+    public static ArchiveExtractor createUnArchiver(UnArchiverConfigurer configuration, ModuleLayer moduleLayer) {
         return createUnArchiver(configuration, ServiceLookup.of(moduleLayer));
     }
 
-    private static ArchiveExtractor createUnArchiver(UnArchiverConfiguration configuration, ServiceLookup lookup) {
+    private static ArchiveExtractor createUnArchiver(UnArchiverConfigurer configuration, ServiceLookup lookup) {
         Objects.requireNonNull(configuration, "configuration");
         Objects.requireNonNull(lookup, "lookup");
 

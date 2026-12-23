@@ -1,8 +1,10 @@
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers;
 
 import java.nio.file.Path;
 import java.util.List;
 
+import org.codehaus.plexus.archivers.config.ExistingFileHandling;
+import org.codehaus.plexus.archivers.config.PermissionHandling;
 import org.codehaus.plexus.components.io.filemappers.FileMapper;
 import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 

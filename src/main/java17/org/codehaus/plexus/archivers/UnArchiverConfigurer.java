@@ -1,4 +1,4 @@
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers;
 
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -15,11 +15,11 @@ import java.util.function.Consumer;
  *
  * @since 5.0.0
  */
-public sealed interface UnArchiverConfiguration permits UnArchiverConfiguration.ConfiguredConfiguration {
+public sealed interface UnArchiverConfigurer permits UnArchiverConfigurer.ConfiguredConfiguration {
 
     static ConfiguredConfiguration config(Consumer<UnArchiverSettings> configurer) {
-        return new DefaultUnArchiverConfiguration(Objects.requireNonNull(configurer, "configurer"));
+        return new DefaultUnArchiverConfigurer(Objects.requireNonNull(configurer, "configurer"));
     }
 
-    sealed interface ConfiguredConfiguration extends UnArchiverConfiguration permits DefaultUnArchiverConfiguration {}
+    sealed interface ConfiguredConfiguration extends UnArchiverConfigurer permits DefaultUnArchiverConfigurer {}
 }

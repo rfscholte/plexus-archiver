@@ -8,8 +8,8 @@ import org.codehaus.plexus.archivers.ArchiveCreator;
 import org.codehaus.plexus.archivers.ArchiveExtractor;
 import org.codehaus.plexus.archivers.ArchiverConfigurer;
 import org.codehaus.plexus.archivers.Archivers;
+import org.codehaus.plexus.archivers.UnArchiverConfigurer;
 import org.codehaus.plexus.archivers.config.ResourceScan;
-import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -35,7 +35,7 @@ class ArchiverManagerIT {
             assertThat(zip.getEntry("content/message.txt")).isNotNull();
         }
 
-        ArchiveExtractor extractor = Archivers.createUnArchiver(UnArchiverConfiguration.config(settings -> {
+        ArchiveExtractor extractor = Archivers.createUnArchiver(UnArchiverConfigurer.config(settings -> {
             settings.setDestination(destination);
         }));
 
