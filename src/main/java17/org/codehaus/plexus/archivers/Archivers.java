@@ -16,8 +16,6 @@ import org.codehaus.plexus.archiver.manager.DefaultResourceCollectionRegistry;
 import org.codehaus.plexus.archiver.manager.FileNames;
 import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
 import org.codehaus.plexus.archiver.manager.PlexusIoResourceCollectionFactory;
-import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
-import org.codehaus.plexus.archivers.config.ConfiguringArchiverFactory;
 import org.codehaus.plexus.archivers.config.ConfiguringUnArchiverFactory;
 import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
@@ -34,21 +32,21 @@ public final class Archivers {
      * @since 5.0.0
      */
     @Nonnull
-    public static ArchiveCreator createArchiver(ArchiverConfiguration configuration) {
+    public static ArchiveCreator createArchiver(ArchiverConfigurer configurer) {
         return createArchiver(
-                configuration, ServiceLookup.of(Thread.currentThread().getContextClassLoader()));
+                configurer, ServiceLookup.of(Thread.currentThread().getContextClassLoader()));
     }
 
-    public static ArchiveCreator createArchiver(ArchiverConfiguration configuration, ClassLoader classLoader) {
-        return createArchiver(configuration, ServiceLookup.of(classLoader));
+    public static ArchiveCreator createArchiver(ArchiverConfigurer configurer, ClassLoader classLoader) {
+        return createArchiver(configurer, ServiceLookup.of(classLoader));
     }
 
-    public static ArchiveCreator createArchiver(ArchiverConfiguration configuration, ModuleLayer moduleLayer) {
-        return createArchiver(configuration, ServiceLookup.of(moduleLayer));
+    public static ArchiveCreator createArchiver(ArchiverConfigurer configurer, ModuleLayer moduleLayer) {
+        return createArchiver(configurer, ServiceLookup.of(moduleLayer));
     }
 
-    private static ArchiveCreator createArchiver(ArchiverConfiguration configuration, ServiceLookup lookup) {
-        Objects.requireNonNull(configuration, "configuration");
+    private static ArchiveCreator createArchiver(ArchiverConfigurer configurer, ServiceLookup lookup) {
+        Objects.requireNonNull(configurer, "configuration");
         Objects.requireNonNull(lookup, "lookup");
 
         ServiceLoader<ArchiverProvider> providers = lookup.load(ArchiverProvider.class);
@@ -64,7 +62,7 @@ public final class Archivers {
 
             Archiver archiver = new ConfiguringArchiverFactory(
                             provider, () -> new DefaultResourceCollectionRegistry(plexusIoResourceCollections(lookup)))
-                    .newArchiver(configuration);
+                    .newArchiver(configurer);
             archiver.setDestFile(destFile.toFile());
             archiver.createArchive();
         };

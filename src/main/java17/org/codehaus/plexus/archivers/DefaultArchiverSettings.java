@@ -14,12 +14,20 @@
  * limitations under the License.
  *
  */
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
+
+import org.codehaus.plexus.archivers.config.ArchiveCreation;
+import org.codehaus.plexus.archivers.config.ArchiverSettings;
+import org.codehaus.plexus.archivers.config.DuplicateHandling;
+import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
+import org.codehaus.plexus.archivers.config.PermissionPolicy;
+import org.codehaus.plexus.archivers.config.ResourceEmitSettings;
+import org.codehaus.plexus.archivers.config.ResourceScan;
 
 final class DefaultArchiverSettings implements ArchiverSettings {
 

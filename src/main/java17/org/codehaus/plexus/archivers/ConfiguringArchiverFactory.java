@@ -1,4 +1,4 @@
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers;
 
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Objects;
@@ -11,6 +11,16 @@ import org.codehaus.plexus.archiver.manager.ResourceCollectionRegistry;
 import org.codehaus.plexus.archiver.util.AbstractFileSet;
 import org.codehaus.plexus.archiver.util.DefaultArchivedFileSet;
 import org.codehaus.plexus.archiver.util.DefaultFileSet;
+import org.codehaus.plexus.archivers.config.ArchiveCreation;
+import org.codehaus.plexus.archivers.config.ArchiveEntryMatcher;
+import org.codehaus.plexus.archivers.config.ArchiverFinalizationPolicy;
+import org.codehaus.plexus.archivers.config.DirectoryMode;
+import org.codehaus.plexus.archivers.config.DuplicateHandling;
+import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
+import org.codehaus.plexus.archivers.config.FileMode;
+import org.codehaus.plexus.archivers.config.FilePermissions;
+import org.codehaus.plexus.archivers.config.PermissionPolicy;
+import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
 import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 
@@ -24,11 +34,11 @@ public final class ConfiguringArchiverFactory {
         this.registry = Objects.requireNonNull(registry, "registry");
     }
 
-    public Archiver newArchiver(ArchiverConfiguration configuration) {
-        Objects.requireNonNull(configuration, "configuration");
-        if (!(configuration instanceof DefaultArchiverConfiguration config)) {
+    public Archiver newArchiver(ArchiverConfigurer configurer) {
+        Objects.requireNonNull(configurer, "configurer");
+        if (!(configurer instanceof DefaultArchiverConfigurer config)) {
             throw new IncompatibleClassChangeError("Unsupported ArchiverConfiguration implementation: "
-                    + configuration.getClass().getName());
+                    + configurer.getClass().getName());
         }
         Archiver archiver = provider.newArchiver();
         if (config.reproducibleBuildSettings() != null) {
@@ -114,7 +124,7 @@ public final class ConfiguringArchiverFactory {
                 archiver.setFileMode(toMode(m.permissions()));
             } else if (mode instanceof FileMode.FallbackMode m) {
                 archiver.setDefaultFileMode(toMode(m.permissions()));
-            } else if (!(mode == FileMode.INHERIT)) {
+            } else if (mode != FileMode.INHERIT) {
                 throw new IncompatibleClassChangeError("Unsupported FileMode implementation: "
                         + mode.getClass().getName());
             }
@@ -125,7 +135,7 @@ public final class ConfiguringArchiverFactory {
         return mode -> {
             if (mode instanceof DirectoryMode.OverrideMode m) {
                 archiver.setDirectoryMode(toMode(m.permissions()));
-            } else if (mode instanceof FallbackDirectoryMode m) {
+            } else if (mode instanceof DirectoryMode.FallbackMode m) {
                 archiver.setDefaultDirectoryMode(toMode(m.permissions()));
             } else if (mode != DirectoryMode.INHERIT) {
                 throw new IncompatibleClassChangeError("Unsupported DirectoryMode implementation: "

@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+import org.codehaus.plexus.archivers.ArchiverConfigurer;
 import org.codehaus.plexus.archivers.Archivers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -32,7 +33,7 @@ class ResourceEmitConfigurerIT {
 
         Path archivePath = tempDir.resolve("archive.zip");
 
-        ArchiverConfiguration configuration = ArchiverConfiguration.config(settings -> {
+        ArchiverConfigurer configuration = ArchiverConfigurer.config(settings -> {
             settings.addResource(ResourceScan.fromDirectory(dir1), emit -> emit.setPrefix("first/"));
 
             settings.addResource(ResourceScan.fromDirectory(dir2), emit -> emit.setPrefix("second/"));
@@ -60,7 +61,7 @@ class ResourceEmitConfigurerIT {
 
         Path archivePath = tempDir.resolve("archive.zip");
 
-        ArchiverConfiguration configuration = ArchiverConfiguration.config(settings -> {
+        ArchiverConfigurer configuration = ArchiverConfigurer.config(settings -> {
             // First resource: include empty directories
             settings.addResource(ResourceScan.fromDirectory(dir1), emit -> {
                 emit.setPrefix("with-empty/");
@@ -104,7 +105,7 @@ class ResourceEmitConfigurerIT {
 
         Path archivePath = tempDir.resolve("archive.zip");
 
-        ArchiverConfiguration configuration = ArchiverConfiguration.config(settings -> {
+        ArchiverConfigurer configuration = ArchiverConfigurer.config(settings -> {
             settings.addResource(ResourceScan.fromDirectory(data), emit -> emit.setPrefix("data/"));
 
             settings.addResource(ResourceScan.fromDirectory(config), emit -> emit.setPrefix("config/"));

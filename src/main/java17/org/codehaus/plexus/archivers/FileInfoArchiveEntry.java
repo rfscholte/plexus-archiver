@@ -14,10 +14,11 @@
  * limitations under the License.
  *
  */
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers;
 
 import java.util.Objects;
 
+import org.codehaus.plexus.archivers.config.ArchiveEntryInfo;
 import org.codehaus.plexus.components.io.fileselectors.FileInfo;
 
 /**

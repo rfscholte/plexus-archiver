@@ -1,5 +1,7 @@
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers;
 
+import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
+import org.codehaus.plexus.archivers.config.ResourceEmitSettings;
 import org.codehaus.plexus.components.io.filemappers.FileMapper;
 import org.codehaus.plexus.components.io.functions.InputStreamTransformer;
 

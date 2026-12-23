@@ -51,8 +51,8 @@ import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archiver.util.DefaultArchivedFileSet;
 import org.codehaus.plexus.archiver.util.DefaultFileSet;
+import org.codehaus.plexus.archivers.ArchiverConfigurer;
 import org.codehaus.plexus.archivers.Archivers;
-import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
 import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.codehaus.plexus.components.io.resources.PlexusIoResourceCollection;
 import org.junit.jupiter.api.Test;
@@ -293,7 +293,7 @@ class ServiceLoaderArchiverManagerIT {
         Path sourceArchive = Path.of("src/test/resources/test.zip").toAbsolutePath();
         Path repackagedArchive = tempDirectory.resolve("repacked.zip");
 
-        ArchiverConfiguration config = ArchiverConfiguration.config(
+        ArchiverConfigurer config = ArchiverConfigurer.config(
                 settings -> settings.addResource(ResourceScan.fromArchive(sourceArchive), emit -> {}));
 
         Archivers.createArchiver(config).createArchive(repackagedArchive);

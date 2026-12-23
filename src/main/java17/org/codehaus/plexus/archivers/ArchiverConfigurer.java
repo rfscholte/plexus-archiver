@@ -14,10 +14,14 @@
  * limitations under the License.
  *
  */
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers;
 
 import java.util.Objects;
 import java.util.function.Consumer;
+
+import org.codehaus.plexus.archivers.config.ArchiverFinalizationPolicy;
+import org.codehaus.plexus.archivers.config.ArchiverSettings;
+import org.codehaus.plexus.archivers.config.ReproducibleBuildSettings;
 
 /**
  * Configuration for creating an archive.
@@ -30,10 +34,10 @@ import java.util.function.Consumer;
  *
  * @since 5.0.0
  */
-public sealed interface ArchiverConfiguration permits ArchiverConfiguration.ConfiguredConfiguration {
+public sealed interface ArchiverConfigurer permits ArchiverConfigurer.ConfiguredConfiguration {
 
     static ConfiguredConfiguration config(Consumer<ArchiverSettings> configurer) {
-        return new DefaultArchiverConfiguration(Objects.requireNonNull(configurer, "configurer"));
+        return new DefaultArchiverConfigurer(Objects.requireNonNull(configurer, "configurer"));
     }
 
     static ReproducibleBuildConfiguration reproducible(Consumer<ReproducibleBuildSettings> configurer) {
@@ -49,13 +53,13 @@ public sealed interface ArchiverConfiguration permits ArchiverConfiguration.Conf
         }
 
         public ConfiguredConfiguration config(Consumer<ArchiverSettings> configurer) {
-            return new DefaultArchiverConfiguration(Objects.requireNonNull(configurer, "configurer"))
+            return new DefaultArchiverConfigurer(Objects.requireNonNull(configurer, "configurer"))
                     .withReproducible(reproducibleConfigurer);
         }
     }
 
-    sealed interface ConfiguredConfiguration extends ArchiverConfiguration permits DefaultArchiverConfiguration {
+    sealed interface ConfiguredConfiguration extends ArchiverConfigurer permits DefaultArchiverConfigurer {
 
-        ArchiverConfiguration withFinalizer(ArchiverFinalizationPolicy... finalizationPolicy);
+        ArchiverConfigurer withFinalizer(ArchiverFinalizationPolicy... finalizationPolicy);
     }
 }

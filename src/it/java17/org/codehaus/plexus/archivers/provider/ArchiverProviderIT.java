@@ -25,11 +25,11 @@ import org.codehaus.plexus.archiver.ArchivedFileSet;
 import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.FileSet;
 import org.codehaus.plexus.archiver.diags.NoOpArchiver;
+import org.codehaus.plexus.archivers.ArchiverConfigurer;
+import org.codehaus.plexus.archivers.ConfiguringArchiverFactory;
 import org.codehaus.plexus.archivers.config.ArchiveCreation;
-import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
 import org.codehaus.plexus.archivers.config.ArchiverFinalizationPolicy;
 import org.codehaus.plexus.archivers.config.CaseSensitivity;
-import org.codehaus.plexus.archivers.config.ConfiguringArchiverFactory;
 import org.codehaus.plexus.archivers.config.DuplicateHandling;
 import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
 import org.codehaus.plexus.archivers.config.FilePermissions;
@@ -48,7 +48,7 @@ class ArchiverProviderIT {
     void configuresNewArchiverWithoutExposingFileSetImplementations(@TempDir Path directory) {
         CapturingArchiver expected = new CapturingArchiver();
 
-        ArchiverConfiguration config = ArchiverConfiguration.config(configurer -> configurer.addResource(
+        ArchiverConfigurer config = ArchiverConfigurer.config(configurer -> configurer.addResource(
                 ResourceScan.fromDirectory(directory)
                         .matching(NamePatternBuilder.includes("**/*.txt")
                                 .excludes("**/ignored.txt")
@@ -82,7 +82,7 @@ class ArchiverProviderIT {
         Path archive = directory.resolve("dependency.jar");
         CapturingArchiver expected = new CapturingArchiver();
 
-        ArchiverConfiguration config = ArchiverConfiguration.config(configurer -> configurer.addResource(
+        ArchiverConfigurer config = ArchiverConfigurer.config(configurer -> configurer.addResource(
                 ResourceScan.fromArchive(archive)
                         .matching(NamePatternBuilder.includes("**/*.class")
                                 .excludes("module-info.class")
@@ -115,7 +115,7 @@ class ArchiverProviderIT {
         CapturingArchiver expected = new CapturingArchiver();
         FileTime timestamp = FileTime.fromMillis(1);
 
-        ArchiverConfiguration config = ArchiverConfiguration.reproducible(c -> {
+        ArchiverConfigurer config = ArchiverConfigurer.reproducible(c -> {
                     c.setOverrideLastModifiedTime(timestamp);
                     c.setOverrideUid(1000);
                     c.setOverrideUserName("user");

@@ -6,8 +6,8 @@ import java.util.zip.ZipFile;
 
 import org.codehaus.plexus.archivers.ArchiveCreator;
 import org.codehaus.plexus.archivers.ArchiveExtractor;
+import org.codehaus.plexus.archivers.ArchiverConfigurer;
 import org.codehaus.plexus.archivers.Archivers;
-import org.codehaus.plexus.archivers.config.ArchiverConfiguration;
 import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.codehaus.plexus.archivers.config.UnArchiverConfiguration;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,7 @@ class ArchiverManagerIT {
         Path archive = tempDirectory.resolve("archive.zip");
         Path destination = Files.createDirectory(tempDirectory.resolve("extracted"));
 
-        ArchiveCreator creator = Archivers.createArchiver(ArchiverConfiguration.config(settings -> {
+        ArchiveCreator creator = Archivers.createArchiver(ArchiverConfigurer.config(settings -> {
             settings.addResource(ResourceScan.fromDirectory(source), emit -> emit.setPrefix("content/"));
         }));
 

@@ -1,20 +1,24 @@
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-final class DefaultArchiverConfiguration implements ArchiverConfiguration.ConfiguredConfiguration {
+import org.codehaus.plexus.archivers.config.ArchiverFinalizationPolicy;
+import org.codehaus.plexus.archivers.config.ArchiverSettings;
+import org.codehaus.plexus.archivers.config.ReproducibleBuildSettings;
+
+final class DefaultArchiverConfigurer implements ArchiverConfigurer.ConfiguredConfiguration {
 
     private final Consumer<ReproducibleBuildSettings> reproducibleConfigurer;
     private final Consumer<ArchiverSettings> configurer;
     private final List<ArchiverFinalizationPolicy> finalizationPolicies;
 
-    DefaultArchiverConfiguration(Consumer<ArchiverSettings> configurer) {
+    DefaultArchiverConfigurer(Consumer<ArchiverSettings> configurer) {
         this(null, configurer, List.of());
     }
 
-    private DefaultArchiverConfiguration(
+    private DefaultArchiverConfigurer(
             Consumer<ReproducibleBuildSettings> reproducibleConfigurer,
             Consumer<ArchiverSettings> configurer,
             List<ArchiverFinalizationPolicy> finalizationPolicies) {
@@ -23,14 +27,14 @@ final class DefaultArchiverConfiguration implements ArchiverConfiguration.Config
         this.finalizationPolicies = finalizationPolicies;
     }
 
-    DefaultArchiverConfiguration withReproducible(Consumer<ReproducibleBuildSettings> reproducibleConfigurer) {
-        return new DefaultArchiverConfiguration(reproducibleConfigurer, configurer, finalizationPolicies);
+    DefaultArchiverConfigurer withReproducible(Consumer<ReproducibleBuildSettings> reproducibleConfigurer) {
+        return new DefaultArchiverConfigurer(reproducibleConfigurer, configurer, finalizationPolicies);
     }
 
     @Override
-    public ArchiverConfiguration withFinalizer(ArchiverFinalizationPolicy... finalizationPolicy) {
+    public ArchiverConfigurer withFinalizer(ArchiverFinalizationPolicy... finalizationPolicy) {
         Objects.requireNonNull(finalizationPolicy, "finalizationPolicy");
-        return new DefaultArchiverConfiguration(reproducibleConfigurer, configurer, List.of(finalizationPolicy));
+        return new DefaultArchiverConfigurer(reproducibleConfigurer, configurer, List.of(finalizationPolicy));
     }
 
     /** Returns {@code null} if no reproducible build was configured. */

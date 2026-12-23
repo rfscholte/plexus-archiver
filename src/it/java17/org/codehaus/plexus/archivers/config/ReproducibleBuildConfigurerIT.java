@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+import org.codehaus.plexus.archivers.ArchiverConfigurer;
 import org.codehaus.plexus.archivers.Archivers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -39,7 +40,7 @@ class ReproducibleBuildConfigurerIT {
         Path archivePath = tempDir.resolve("archive.zip");
         FileTime ts = FileTime.from(Instant.parse("2020-01-01T00:00:00Z"));
 
-        ArchiverConfiguration configuration = ArchiverConfiguration.reproducible(rb -> {
+        ArchiverConfigurer configuration = ArchiverConfigurer.reproducible(rb -> {
                     rb.setOverrideLastModifiedTime(ts);
                     rb.setFilenameComparator(String::compareTo);
                     rb.setOverrideUid(0);
@@ -116,7 +117,7 @@ class ReproducibleBuildConfigurerIT {
 
         Path archivePath = tempDir.resolve("archive.zip");
 
-        ArchiverConfiguration configuration = ArchiverConfiguration.config(as -> {
+        ArchiverConfigurer configuration = ArchiverConfigurer.config(as -> {
             as.addResource(ResourceScan.fromDirectory(sourceDir), emit -> {});
         });
 
@@ -128,7 +129,7 @@ class ReproducibleBuildConfigurerIT {
     }
 
     private static void createReproducibleZip(Path sourceDir, Path archivePath, FileTime ts) throws Exception {
-        ArchiverConfiguration configuration = ArchiverConfiguration.reproducible(rb -> {
+        ArchiverConfigurer configuration = ArchiverConfigurer.reproducible(rb -> {
                     rb.setOverrideLastModifiedTime(ts);
                     rb.setFilenameComparator(String::compareTo);
                     rb.setOverrideUid(0);

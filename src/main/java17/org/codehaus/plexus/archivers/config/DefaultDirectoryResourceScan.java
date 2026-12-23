@@ -8,7 +8,6 @@ final class DefaultDirectoryResourceScan implements ResourceScan.DirectoryScan {
 
     private final Path directory;
     private final PathMatcher matcher;
-    ;
 
     DefaultDirectoryResourceScan(Path directory) {
         this(directory, path -> true);

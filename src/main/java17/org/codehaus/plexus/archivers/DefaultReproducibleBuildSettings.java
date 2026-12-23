@@ -14,10 +14,12 @@
  * limitations under the License.
  *
  */
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers;
 
 import java.nio.file.attribute.FileTime;
 import java.util.Comparator;
+
+import org.codehaus.plexus.archivers.config.ReproducibleBuildSettings;
 
 final class DefaultReproducibleBuildSettings implements ReproducibleBuildSettings {
 
