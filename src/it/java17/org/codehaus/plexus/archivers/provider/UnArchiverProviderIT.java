@@ -17,45 +17,74 @@
 
 package org.codehaus.plexus.archivers.provider;
 
-import java.nio.file.Path;
 import java.util.List;
+import java.util.ServiceLoader;
 
-import org.codehaus.plexus.archiver.UnArchiver;
-import org.codehaus.plexus.archiver.zip.ZipUnArchiverProvider;
-import org.codehaus.plexus.archivers.ConfiguringUnArchiverFactory;
-import org.codehaus.plexus.archivers.UnArchiverConfigurer;
-import org.codehaus.plexus.archivers.config.ExistingFileHandling;
-import org.codehaus.plexus.archivers.config.PermissionHandling;
+import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Destination;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class UnArchiverProviderIT {
 
+    private static List<UnArchiverProvider> providers() {
+        return ServiceLoader.load(UnArchiverProvider.class).stream()
+                .map(ServiceLoader.Provider::get)
+                .toList();
+    }
+
+    private static UnArchiverProvider provider(String name) {
+        return providers().stream()
+                .filter(p -> p.getName().equals(name))
+                .findFirst()
+                .orElseThrow();
+    }
+
     @Test
-    void configuresUnarchiverBeforeReturningIt(@TempDir Path directory) {
-        Path source = directory.resolve("source.zip");
-        Path destination = directory.resolve("output");
+    void registersCommonFormats() {
+        assertThat(providers())
+                .extracting(UnArchiverProvider::getName)
+                .containsExactlyInAnyOrder(
+                        "bzip2",
+                        "car",
+                        "ear",
+                        "esb",
+                        "gzip",
+                        "jar",
+                        "nar",
+                        "par",
+                        "rar",
+                        "sar",
+                        "snappy",
+                        "swc",
+                        "tar",
+                        "tar.bz2",
+                        "tar.gz",
+                        "tar.snappy",
+                        "tar.xz",
+                        "tar.zst",
+                        "tbz2",
+                        "tgz",
+                        "txz",
+                        "tzst",
+                        "war",
+                        "xz",
+                        "zip",
+                        "zst");
+    }
 
-        ZipUnArchiverProvider provider = new ZipUnArchiverProvider();
+    @Test
+    void newUnArchiverReturnsFreshInstance() {
+        assertThat(providers())
+                .allSatisfy(provider -> assertThat(provider.newUnArchiver())
+                        .as(provider.getName())
+                        .isNotNull()
+                        .isNotSameAs(provider.newUnArchiver()));
+    }
 
-        UnArchiverConfigurer config = UnArchiverConfigurer.config(configurer -> {
-            configurer.setDestination(destination);
-            configurer.setExistingFileHandling(ExistingFileHandling.KEEP_NEWER);
-            configurer.setFileMappers(List.of());
-            configurer.setFileSelectors(List.of());
-            configurer.setPermissionHandling(PermissionHandling.IGNORE);
-        });
-
-        UnArchiver unarchiver = new ConfiguringUnArchiverFactory(provider).newUnArchiver(config);
-        unarchiver.setSourceFile(source.toFile());
-
-        assertThat(unarchiver.getSourceFile()).isEqualTo(source.toFile());
-        assertThat(unarchiver.getDestDirectory()).isEqualTo(destination.toFile());
-        assertThat(unarchiver.isOverwrite()).isFalse();
-        assertThat(unarchiver.isIgnorePermissions()).isTrue();
-        assertThat(unarchiver.getFileMappers()).isEmpty();
-        assertThat(unarchiver.getFileSelectors()).isEmpty();
+    @Test
+    void describesDestination() {
+        assertThat(provider("zip").descriptor().destination()).isSameAs(Destination.DIRECTORY);
+        assertThat(provider("gzip").descriptor().destination()).isSameAs(Destination.FILE);
     }
 }

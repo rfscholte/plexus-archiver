@@ -13,15 +13,15 @@ import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Desti
 import org.codehaus.plexus.components.io.filemappers.FileMapper;
 import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 
-public final class ConfiguringUnArchiverFactory {
+final class ConfiguringUnArchiverFactory {
 
     private final UnArchiverProvider provider;
 
-    public ConfiguringUnArchiverFactory(UnArchiverProvider provider) {
+    ConfiguringUnArchiverFactory(UnArchiverProvider provider) {
         this.provider = Objects.requireNonNull(provider, "provider");
     }
 
-    public UnArchiver newUnArchiver(UnArchiverConfigurer configuration) {
+    UnArchiver newUnArchiver(UnArchiverConfigurer configuration) {
         Objects.requireNonNull(configuration, "configuration");
         if (!(configuration instanceof DefaultUnArchiverConfigurer config)) {
             throw new IncompatibleClassChangeError("Unsupported UnArchiverConfiguration implementation: "

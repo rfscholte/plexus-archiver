@@ -19,7 +19,7 @@ package org.codehaus.plexus.archivers;
 import java.nio.file.attribute.FileTime;
 import java.util.Comparator;
 
-import org.codehaus.plexus.archivers.config.ReproducibleBuildSettings;
+import org.codehaus.plexus.archivers.settings.ReproducibleBuildSettings;
 
 final class DefaultReproducibleBuildSettings implements ReproducibleBuildSettings {
 

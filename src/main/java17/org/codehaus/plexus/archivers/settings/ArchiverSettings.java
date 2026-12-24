@@ -14,9 +14,15 @@
  * limitations under the License.
  *
  */
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers.settings;
 
 import java.util.function.Consumer;
+
+import org.codehaus.plexus.archivers.config.ArchiveCreation;
+import org.codehaus.plexus.archivers.config.DuplicateHandling;
+import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
+import org.codehaus.plexus.archivers.config.PermissionPolicy;
+import org.codehaus.plexus.archivers.config.ResourceScan;
 
 /**
  * Settings for archive creation.

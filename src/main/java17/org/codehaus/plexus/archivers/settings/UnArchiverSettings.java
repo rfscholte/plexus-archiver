@@ -1,4 +1,4 @@
-package org.codehaus.plexus.archivers;
+package org.codehaus.plexus.archivers.settings;
 
 import java.nio.file.Path;
 import java.util.List;

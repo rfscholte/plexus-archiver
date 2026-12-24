@@ -3,6 +3,8 @@ package org.codehaus.plexus.archivers;
 import java.util.Objects;
 import java.util.function.Consumer;
 
+import org.codehaus.plexus.archivers.settings.UnArchiverSettings;
+
 /**
  * Configuration for extracting an archive.
  *

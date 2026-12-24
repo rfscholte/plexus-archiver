@@ -25,11 +25,11 @@ import java.util.Objects;
  *
  * @since 5.0.0
  */
-public final class CaseSensitivities {
+final class CaseSensitivities {
 
     private CaseSensitivities() {}
 
-    public static boolean resolve(CaseSensitivity caseSensitivity) {
+    static boolean resolve(CaseSensitivity caseSensitivity) {
         Objects.requireNonNull(caseSensitivity, "caseSensitivity");
         if (caseSensitivity instanceof FixedCaseSensitivity cs) {
             return cs.caseSensitive();

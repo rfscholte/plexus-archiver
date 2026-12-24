@@ -24,17 +24,17 @@ import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
 import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 
-public final class ConfiguringArchiverFactory {
+final class ConfiguringArchiverFactory {
 
     private final ArchiverProvider provider;
     private final Supplier<ResourceCollectionRegistry> registry;
 
-    public ConfiguringArchiverFactory(ArchiverProvider provider, Supplier<ResourceCollectionRegistry> registry) {
+    ConfiguringArchiverFactory(ArchiverProvider provider, Supplier<ResourceCollectionRegistry> registry) {
         this.provider = Objects.requireNonNull(provider, "provider");
         this.registry = Objects.requireNonNull(registry, "registry");
     }
 
-    public Archiver newArchiver(ArchiverConfigurer configurer) {
+    Archiver newArchiver(ArchiverConfigurer configurer) {
         Objects.requireNonNull(configurer, "configurer");
         if (!(configurer instanceof DefaultArchiverConfigurer config)) {
             throw new IncompatibleClassChangeError("Unsupported ArchiverConfiguration implementation: "

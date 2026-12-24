@@ -5,8 +5,8 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import org.codehaus.plexus.archivers.config.ArchiverFinalizationPolicy;
-import org.codehaus.plexus.archivers.config.ArchiverSettings;
-import org.codehaus.plexus.archivers.config.ReproducibleBuildSettings;
+import org.codehaus.plexus.archivers.settings.ArchiverSettings;
+import org.codehaus.plexus.archivers.settings.ReproducibleBuildSettings;
 
 final class DefaultArchiverConfigurer implements ArchiverConfigurer.ConfiguredConfiguration {
 

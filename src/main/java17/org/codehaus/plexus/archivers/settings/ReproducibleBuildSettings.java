@@ -14,7 +14,7 @@
  * limitations under the License.
  *
  */
-package org.codehaus.plexus.archivers.config;
+package org.codehaus.plexus.archivers.settings;
 
 import java.nio.file.attribute.FileTime;
 import java.util.Comparator;
