@@ -4,7 +4,7 @@ import java.util.function.Consumer;
 
 import org.codehaus.plexus.archivers.settings.UnArchiverSettings;
 
-final class DefaultUnArchiverConfigurer implements UnArchiverConfigurer.ConfiguredConfiguration {
+final class DefaultUnArchiverConfigurer implements UnArchiverConfigurer.Configured {
 
     private final Consumer<UnArchiverSettings> configurer;
 

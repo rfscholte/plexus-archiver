@@ -17,11 +17,11 @@ import org.codehaus.plexus.archivers.settings.UnArchiverSettings;
  *
  * @since 5.0.0
  */
-public sealed interface UnArchiverConfigurer permits UnArchiverConfigurer.ConfiguredConfiguration {
+public sealed interface UnArchiverConfigurer permits UnArchiverConfigurer.Configured {
 
-    static ConfiguredConfiguration config(Consumer<UnArchiverSettings> configurer) {
+    static Configured config(Consumer<UnArchiverSettings> configurer) {
         return new DefaultUnArchiverConfigurer(Objects.requireNonNull(configurer, "configurer"));
     }
 
-    sealed interface ConfiguredConfiguration extends UnArchiverConfigurer permits DefaultUnArchiverConfigurer {}
+    sealed interface Configured extends UnArchiverConfigurer permits DefaultUnArchiverConfigurer {}
 }
