@@ -34,31 +34,31 @@ import org.codehaus.plexus.archivers.settings.ReproducibleBuildSettings;
  *
  * @since 5.0.0
  */
-public sealed interface ArchiverConfigurer permits ArchiverConfigurer.ConfiguredConfiguration {
+public sealed interface ArchiverConfigurer permits ArchiverConfigurer.Configured {
 
-    static ConfiguredConfiguration config(Consumer<ArchiverSettings> configurer) {
+    static Configured config(Consumer<ArchiverSettings> configurer) {
         return new DefaultArchiverConfigurer(Objects.requireNonNull(configurer, "configurer"));
     }
 
-    static ReproducibleBuildConfiguration reproducible(Consumer<ReproducibleBuildSettings> configurer) {
-        return new ReproducibleBuildConfiguration(Objects.requireNonNull(configurer, "configurer"));
+    static ReproducibleBuild reproducible(Consumer<ReproducibleBuildSettings> configurer) {
+        return new ReproducibleBuild(Objects.requireNonNull(configurer, "configurer"));
     }
 
-    final class ReproducibleBuildConfiguration {
+    final class ReproducibleBuild {
 
         private final Consumer<ReproducibleBuildSettings> reproducibleConfigurer;
 
-        private ReproducibleBuildConfiguration(Consumer<ReproducibleBuildSettings> reproducibleConfigurer) {
+        private ReproducibleBuild(Consumer<ReproducibleBuildSettings> reproducibleConfigurer) {
             this.reproducibleConfigurer = reproducibleConfigurer;
         }
 
-        public ConfiguredConfiguration config(Consumer<ArchiverSettings> configurer) {
+        public Configured config(Consumer<ArchiverSettings> configurer) {
             return new DefaultArchiverConfigurer(Objects.requireNonNull(configurer, "configurer"))
                     .withReproducible(reproducibleConfigurer);
         }
     }
 
-    sealed interface ConfiguredConfiguration extends ArchiverConfigurer permits DefaultArchiverConfigurer {
+    sealed interface Configured extends ArchiverConfigurer permits DefaultArchiverConfigurer {
 
         ArchiverConfigurer withFinalizer(ArchiverFinalizationPolicy... finalizationPolicy);
     }

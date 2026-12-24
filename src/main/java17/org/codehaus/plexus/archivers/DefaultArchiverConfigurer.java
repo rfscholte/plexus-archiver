@@ -8,7 +8,7 @@ import org.codehaus.plexus.archivers.config.ArchiverFinalizationPolicy;
 import org.codehaus.plexus.archivers.settings.ArchiverSettings;
 import org.codehaus.plexus.archivers.settings.ReproducibleBuildSettings;
 
-final class DefaultArchiverConfigurer implements ArchiverConfigurer.ConfiguredConfiguration {
+final class DefaultArchiverConfigurer implements ArchiverConfigurer.Configured {
 
     private final Consumer<ReproducibleBuildSettings> reproducibleConfigurer;
     private final Consumer<ArchiverSettings> configurer;
