@@ -24,14 +24,27 @@ import org.codehaus.plexus.archivers.settings.ArchiverSettings;
 import org.codehaus.plexus.archivers.settings.ReproducibleBuildSettings;
 
 /**
- * Configuration for creating an archive.
+ * Describes how an archive is created.
+ * <p>
+ * A configurer is an immutable recipe: the {@code Consumer} passed to {@link #config(Consumer)} the settings are captured once
+ * an archive is created, to fill in a fresh {@link ArchiverSettings} instance. The same configurer
+ * can therefore be reused to create multiple archives.
+ * <p>
+ * Optionally, reproducible build settings can be defined first with {@link #reproducible(Consumer)}, and
+ * finalization policies can be added afterwards.
  *
  * <pre>{@code
- * ArchiverConfiguration config = ArchiverConfiguration.reproducible(rb -> rb.setOverrideLastModifiedTime(time))
- *         .config(s -> s.setDuplicateHandling(DuplicateHandling.SKIP))
+ * ArchiverConfigurer configurer = ArchiverConfigurer.reproducible(rb -> rb.setOverrideLastModifiedTime(time))
+ *         .config(settings -> {
+ *             settings.addResource(ResourceScan.fromDirectory(classes), emit -> {});
+ *             settings.setDuplicateHandling(DuplicateHandling.SKIP);
+ *         })
  *         .withFinalizer(ArchiverFinalizationPolicy.dotFileDirectory(dir));
+ *
+ * Archivers.createArchiver(configurer).createArchive(Path.of("target/app.jar"));
  * }</pre>
  *
+ * @see Archivers#createArchiver(ArchiverConfigurer)
  * @since 5.0.0
  */
 public sealed interface ArchiverConfigurer permits ArchiverConfigurer.Configured {
