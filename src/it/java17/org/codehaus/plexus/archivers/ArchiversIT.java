@@ -1,21 +1,16 @@
-package org.codehaus.plexus.archiver.manager;
+package org.codehaus.plexus.archivers;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.zip.ZipFile;
 
-import org.codehaus.plexus.archivers.ArchiveCreator;
-import org.codehaus.plexus.archivers.ArchiveExtractor;
-import org.codehaus.plexus.archivers.ArchiverConfigurer;
-import org.codehaus.plexus.archivers.Archivers;
-import org.codehaus.plexus.archivers.UnArchiverConfigurer;
 import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ArchiverManagerIT {
+class ArchiversIT {
 
     @Test
     void configuredLookupsCreateAndExtractArchive(@TempDir Path tempDirectory) throws Exception {

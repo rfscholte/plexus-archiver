@@ -221,45 +221,36 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+              <release>17</release>
+            </configuration>
             <executions>
               <execution>
+                <!-- Services via service loader have been introduced as Java 17 sources, including their sealed abstract classes.
+                     To have a valid jar, these services need to exist in the root, hence this is not a multirelease jar.
+                     Consequence is that there is a mixture of Java8 and Java17 classes in this jar.
+                 -->
                 <id>java17-main</id>
                 <goals>
                   <goal>compile</goal>
                 </goals>
                 <configuration>
-                  <release>17</release>
                   <compileSourceRoots>
                     <compileSourceRoot>${project.basedir}/src/main/java17</compileSourceRoot>
                   </compileSourceRoots>
-                  <multiReleaseOutput>true</multiReleaseOutput>
                 </configuration>
               </execution>
-            </executions>
-          </plugin>
-          <!-- maven-compiler-plugin:testCompile always uses target/classes, where javac cannot resolve
-           META-INF/versions/17. Compile these tests against the packaged multi-release JAR instead. -->
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-antrun-plugin</artifactId>
-            <executions>
               <execution>
-                <id>compile-java17-integration-tests</id>
+                <id>java17-it</id>
                 <goals>
-                  <goal>run</goal>
+                  <goal>testCompile</goal>
                 </goals>
                 <phase>pre-integration-test</phase>
                 <configuration>
-                  <target>
-                    <delete dir="${project.build.directory}/it-classes" />
-                    <mkdir dir="${project.build.directory}/it-classes" />
-                    <javac debug="true" destdir="${project.build.directory}/it-classes" encoding="${project.build.sourceEncoding}" includeantruntime="false" release="17" srcdir="${project.basedir}/src/it/java17">
-                      <classpath>
-                        <pathelement location="${project.build.directory}/${project.build.finalName}.jar" />
-                        <path refid="maven.test.classpath" />
-                      </classpath>
-                    </javac>
-                  </target>
+                  <compileSourceRoots>
+                    <compileSourceRoot>${project.basedir}/src/it/java17</compileSourceRoot>
+                  </compileSourceRoots>
+                  <outputDirectory>${project.build.directory}/it-classes</outputDirectory>
                 </configuration>
               </execution>
             </executions>
@@ -305,7 +296,7 @@
                   <rules>
                     <requireJavaVersion>
                       <version>[17,)</version>
-                      <message>To release this MultiRelease jar, use at least Java 17</message>
+                      <message>To release this library, use at least Java 17 to bundle all classfiles</message>
                     </requireJavaVersion>
                   </rules>
                 </configuration>
