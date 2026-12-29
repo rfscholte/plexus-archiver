@@ -64,7 +64,7 @@ public final class Archivers {
         Objects.requireNonNull(lookup, "lookup");
 
         ServiceLoader<ArchiverProvider> providers = lookup.load(ArchiverProvider.class);
-        return destFile -> {
+        return (destFile, options) -> {
             Objects.requireNonNull(destFile, "destFile");
             String format = FileNames.getFileExtension(destFile);
 
@@ -76,7 +76,7 @@ public final class Archivers {
 
             Archiver archiver = new ConfiguringArchiverFactory(
                             provider, () -> new DefaultResourceCollectionRegistry(plexusIoResourceCollections(lookup)))
-                    .newArchiver(configurer);
+                    .newArchiver(configurer, options);
             archiver.setDestFile(destFile.toFile());
             archiver.createArchive();
         };
@@ -113,7 +113,7 @@ public final class Archivers {
         Objects.requireNonNull(lookup, "lookup");
 
         ServiceLoader<UnArchiverProvider> providers = lookup.load(UnArchiverProvider.class);
-        return srcFile -> {
+        return (srcFile, options) -> {
             Objects.requireNonNull(srcFile, "srcFile");
             String format = FileNames.getFileExtension(srcFile);
 
@@ -123,7 +123,7 @@ public final class Archivers {
                     .findFirst()
                     .orElseThrow(() -> new NoSuchArchiverException(format));
 
-            UnArchiver unArchiver = new ConfiguringUnArchiverFactory(provider).newUnArchiver(configuration);
+            UnArchiver unArchiver = new ConfiguringUnArchiverFactory(provider).newUnArchiver(configuration, options);
             unArchiver.setSourceFile(srcFile.toFile());
             try {
                 unArchiver.extract();

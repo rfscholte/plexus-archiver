@@ -42,9 +42,8 @@ class ExistingFileHandlingIT {
 
         Archivers.createUnArchiver(UnArchiverConfigurer.config(settings -> {
                     settings.setDestination(destination);
-                    settings.setExistingFileHandling(handling);
                 }))
-                .extractArchive(archive);
+                .extractArchive(archive, handling);
         return target;
     }
 }

@@ -22,7 +22,7 @@ package org.codehaus.plexus.archivers.config;
  *
  * @since 5.0.0
  */
-public sealed interface ExistingFileHandling permits FixedExistingFileHandling {
+public sealed interface ExistingFileHandling extends ExtractOption permits FixedExistingFileHandling {
     public static final ExistingFileHandling OVERWRITE = new FixedExistingFileHandling(true);
     public static final ExistingFileHandling KEEP_NEWER = new FixedExistingFileHandling(false);
 }

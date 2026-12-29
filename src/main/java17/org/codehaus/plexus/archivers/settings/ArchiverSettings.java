@@ -18,7 +18,6 @@ package org.codehaus.plexus.archivers.settings;
 
 import java.util.function.Consumer;
 
-import org.codehaus.plexus.archivers.config.ArchiveCreation;
 import org.codehaus.plexus.archivers.config.DuplicateHandling;
 import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
 import org.codehaus.plexus.archivers.config.PermissionPolicy;
@@ -52,13 +51,6 @@ public interface ArchiverSettings {
      * <p>Single-valued; last call wins.</p>
      */
     void setEmptyDirectoryHandling(EmptyDirectoryHandling handling);
-
-    /**
-     * Archive recreation policy.
-     *
-     * <p>Single-valued; last call wins.</p>
-     */
-    void setArchiveCreation(ArchiveCreation creation);
 
     /**
      * Duplicate entry policy.

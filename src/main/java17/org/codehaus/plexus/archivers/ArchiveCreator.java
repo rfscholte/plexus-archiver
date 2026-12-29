@@ -20,8 +20,15 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
+import org.codehaus.plexus.archivers.config.CreateOption;
 
 public interface ArchiveCreator {
 
-    void createArchive(Path destinationFile) throws NoSuchArchiverException, IOException;
+    /**
+     * Creates the archive.
+     *
+     * @param destinationFile the archive to create; its extension selects the format
+     * @param options options for this creation; if several options of the same kind are passed, the last one wins
+     */
+    void createArchive(Path destinationFile, CreateOption... options) throws NoSuchArchiverException, IOException;
 }

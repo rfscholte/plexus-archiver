@@ -22,7 +22,7 @@ package org.codehaus.plexus.archivers.config;
  *
  * @since 5.0.0
  */
-public sealed interface ArchiveCreation permits FixedArchiveCreation {
+public sealed interface ArchiveCreation extends CreateOption permits FixedArchiveCreation {
     ArchiveCreation ALWAYS = new FixedArchiveCreation(true);
     ArchiveCreation WHEN_NEEDED = new FixedArchiveCreation(false);
 }

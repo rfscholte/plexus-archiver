@@ -25,13 +25,13 @@ class ConfiguringArchiverFactoryIT {
         CapturingArchiver archiver = new CapturingArchiver();
         ArchiverConfigurer configurer = ArchiverConfigurer.config(settings -> {
                     settings.setEmptyDirectoryHandling(EmptyDirectoryHandling.EXCLUDE);
-                    settings.setArchiveCreation(ArchiveCreation.ALWAYS);
                     settings.setDuplicateHandling(DuplicateHandling.SKIP);
                     settings.setPermissionPolicy(PermissionPolicy.umask(FilePermissions.ofMode(022)));
                 })
                 .withFinalizer(ArchiverFinalizationPolicy.dotFileDirectory(directory));
 
-        Archiver actual = new ConfiguringArchiverFactory(providerFor(archiver), () -> null).newArchiver(configurer);
+        Archiver actual = new ConfiguringArchiverFactory(providerFor(archiver), () -> null)
+                .newArchiver(configurer, ArchiveCreation.ALWAYS);
 
         assertThat(actual).isSameAs(archiver);
         assertThat(archiver.includeEmptyDirs).isFalse();

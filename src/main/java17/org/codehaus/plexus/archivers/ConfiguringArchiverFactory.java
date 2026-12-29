@@ -27,9 +27,11 @@ import org.codehaus.plexus.archiver.manager.ResourceCollectionRegistry;
 import org.codehaus.plexus.archiver.util.AbstractFileSet;
 import org.codehaus.plexus.archiver.util.DefaultArchivedFileSet;
 import org.codehaus.plexus.archiver.util.DefaultFileSet;
+import org.codehaus.plexus.archivers.DefaultArchiverSettings.Resource;
 import org.codehaus.plexus.archivers.config.ArchiveCreation;
 import org.codehaus.plexus.archivers.config.ArchiveEntryMatcher;
 import org.codehaus.plexus.archivers.config.ArchiverFinalizationPolicy;
+import org.codehaus.plexus.archivers.config.CreateOption;
 import org.codehaus.plexus.archivers.config.DirectoryMode;
 import org.codehaus.plexus.archivers.config.DuplicateHandling;
 import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
@@ -50,8 +52,10 @@ final class ConfiguringArchiverFactory {
         this.registry = Objects.requireNonNull(registry, "registry");
     }
 
-    Archiver newArchiver(ArchiverConfigurer configurer) {
+    Archiver newArchiver(ArchiverConfigurer configurer, CreateOption... options) {
         Objects.requireNonNull(configurer, "configurer");
+        Objects.requireNonNull(options, "options");
+
         if (!(configurer instanceof DefaultArchiverConfigurer config)) {
             throw new IncompatibleClassChangeError("Unsupported ArchiverConfiguration implementation: "
                     + configurer.getClass().getName());
@@ -65,18 +69,21 @@ final class ConfiguringArchiverFactory {
         if (settings.emptyDirectoryHandling() != null) {
             archiver.setIncludeEmptyDirs(settings.emptyDirectoryHandling() == EmptyDirectoryHandling.INCLUDE);
         }
-        if (settings.archiveCreation() != null) {
-            archiver.setForced(settings.archiveCreation() == ArchiveCreation.ALWAYS);
-        }
         if (settings.duplicateHandling() != null) {
             archiver.setDuplicateBehavior(toDuplicateBehavior(settings.duplicateHandling()));
         }
         if (settings.permissionPolicy() != null) {
             permissions(archiver).accept(settings.permissionPolicy());
         }
-        settings.resources().forEach(resource -> addResource(archiver, resource));
+        for (Resource resource : settings.resources()) {
+            addResource(archiver, resource);
+        }
 
         config.finalizationPolicies().forEach(finalizer(archiver));
+
+        for (CreateOption option : options) {
+            createOption(archiver).accept(Objects.requireNonNull(option, "option"));
+        }
         return archiver;
     }
 
@@ -235,5 +242,16 @@ final class ConfiguringArchiverFactory {
         }
         throw new IncompatibleClassChangeError("Unsupported FilePermissions implementation: "
                 + filePermissions.getClass().getName());
+    }
+
+    private static Consumer<CreateOption> createOption(Archiver archiver) {
+        return option -> {
+            if (option instanceof ArchiveCreation creation) {
+                archiver.setForced(creation == ArchiveCreation.ALWAYS);
+            } else {
+                throw new IncompatibleClassChangeError("Unsupported CreateOption implementation: "
+                        + option.getClass().getName());
+            }
+        };
     }
 }

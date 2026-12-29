@@ -20,8 +20,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
+import org.codehaus.plexus.archivers.config.ExtractOption;
 
 public interface ArchiveExtractor {
 
-    void extractArchive(Path sourceFile) throws NoSuchArchiverException, IOException;
+    void extractArchive(Path sourceFile, ExtractOption... options) throws NoSuchArchiverException, IOException;
 }

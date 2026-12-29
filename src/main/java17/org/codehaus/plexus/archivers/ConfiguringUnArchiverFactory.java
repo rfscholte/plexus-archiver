@@ -23,6 +23,7 @@ import java.util.function.Consumer;
 
 import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archivers.config.ExistingFileHandling;
+import org.codehaus.plexus.archivers.config.ExtractOption;
 import org.codehaus.plexus.archivers.config.PermissionHandling;
 import org.codehaus.plexus.archivers.provider.UnArchiverProvider;
 import org.codehaus.plexus.archivers.provider.UnArchiverProviderDescriptor.Destination;
@@ -37,8 +38,10 @@ final class ConfiguringUnArchiverFactory {
         this.provider = Objects.requireNonNull(provider, "provider");
     }
 
-    UnArchiver newUnArchiver(UnArchiverConfigurer configuration) {
+    UnArchiver newUnArchiver(UnArchiverConfigurer configuration, ExtractOption... options) {
         Objects.requireNonNull(configuration, "configuration");
+        Objects.requireNonNull(options, "options");
+
         if (!(configuration instanceof DefaultUnArchiverConfigurer config)) {
             throw new IncompatibleClassChangeError("Unsupported UnArchiverConfiguration implementation: "
                     + configuration.getClass().getName());
@@ -46,16 +49,14 @@ final class ConfiguringUnArchiverFactory {
         DefaultUnArchiverSettings settings = config.settings();
         UnArchiver unArchiver = provider.newUnArchiver();
         Optional.ofNullable(settings.destination()).ifPresent(destinationSetter(unArchiver));
-        Optional.ofNullable(settings.existingFileHandling())
-                .map(h -> h == ExistingFileHandling.OVERWRITE)
-                .ifPresent(unArchiver::setOverwrite);
         Optional.ofNullable(settings.fileMappers())
                 .ifPresent(l -> unArchiver.setFileMappers(l.toArray(FileMapper[]::new)));
         Optional.ofNullable(settings.fileSelectors())
                 .ifPresent(l -> unArchiver.setFileSelectors(l.toArray(FileSelector[]::new)));
-        Optional.ofNullable(settings.permissionHandling())
-                .map(h -> h == PermissionHandling.IGNORE)
-                .ifPresent(unArchiver::setIgnorePermissions);
+
+        for (ExtractOption option : options) {
+            extractOption(unArchiver).accept(Objects.requireNonNull(option, "option"));
+        }
         return unArchiver;
     }
 
@@ -69,5 +70,18 @@ final class ConfiguringUnArchiverFactory {
         }
         throw new IncompatibleClassChangeError("Unsupported Destination implementation: "
                 + destination.getClass().getName());
+    }
+
+    private static Consumer<ExtractOption> extractOption(UnArchiver unArchiver) {
+        return option -> {
+            if (option instanceof ExistingFileHandling handling) {
+                unArchiver.setOverwrite(handling == ExistingFileHandling.OVERWRITE);
+            } else if (option instanceof PermissionHandling handling) {
+                unArchiver.setIgnorePermissions(handling == PermissionHandling.IGNORE);
+            } else {
+                throw new IncompatibleClassChangeError("Unsupported ExtractOption implementation: "
+                        + option.getClass().getName());
+            }
+        };
     }
 }

@@ -22,7 +22,7 @@ package org.codehaus.plexus.archivers.config;
  *
  * @since 5.0.0
  */
-public sealed interface PermissionHandling permits FixedPermissionHandling {
+public sealed interface PermissionHandling extends ExtractOption permits FixedPermissionHandling {
     PermissionHandling PRESERVE = new FixedPermissionHandling(false);
     PermissionHandling IGNORE = new FixedPermissionHandling(true);
 }
