@@ -26,9 +26,9 @@ import org.codehaus.plexus.archivers.settings.ReproducibleBuildSettings;
 /**
  * Describes how an archive is created.
  * <p>
- * A configurer is an immutable recipe: the {@code Consumer} passed to {@link #config(Consumer)} the settings are captured once
- * an archive is created, to fill in a fresh {@link ArchiverSettings} instance. The same configurer
- * can therefore be reused to create multiple archives.
+ * A configurer is an immutable recipe: "the Consumer passed to {@link #config(Consumer)} is invoked each time an
+ * archive is created, to fill in a fresh {@link ArchiverSettings} instance. The same configurer can therefore be
+ * reused to create multiple archives.
  * <p>
  * Optionally, reproducible build settings can be defined first with {@link #reproducible(Consumer)}, and
  * finalization policies can be added afterwards.

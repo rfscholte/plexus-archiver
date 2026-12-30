@@ -29,12 +29,8 @@ import org.codehaus.plexus.archivers.settings.UnArchiverSettings;
  * configurer can therefore be reused to extract multiple archives.
  *
  * <pre>{@code
- * UnArchiverConfigurer configurer = UnArchiverConfigurer.config(settings -> {
- *     settings.setDestination(outputDir);
- *     settings.setExistingFileHandling(ExistingFileHandling.OVERWRITE);
- * });
- *
- * Archivers.createUnArchiver(configurer).extractArchive(Path.of("app.zip"));
+ * UnArchiverConfigurer configurer = UnArchiverConfigurer.config(settings -> settings.setDestination(outputDir));
+ * Archivers.createUnArchiver(configurer).extractArchive(Path.of("app.zip"), ExistingFileHandling.OVERWRITE);
  * }</pre>
  *
  * @see Archivers#createUnArchiver(UnArchiverConfigurer)

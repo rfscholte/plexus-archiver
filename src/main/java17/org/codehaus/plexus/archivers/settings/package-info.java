@@ -27,8 +27,7 @@
  *       resource scan are written.</li>
  *   <li>{@link org.codehaus.plexus.archivers.settings.ReproducibleBuildSettings}: settings for reproducible
  *       archives.</li>
- *   <li>{@link org.codehaus.plexus.archivers.settings.UnArchiverSettings}: where and how an archive is
- *       extracted.</li>
+ *   <li>{@link org.codehaus.plexus.archivers.settings.UnArchiverSettings}: where an archive is extracted and which entries are extracted.</li>
  * </ul>
  *
  * @see org.codehaus.plexus.archivers.ArchiverConfigurer

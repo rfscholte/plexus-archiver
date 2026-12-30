@@ -30,6 +30,10 @@
  *   <li>permissions: {@link org.codehaus.plexus.archivers.config.FilePermissions},
  *       {@link org.codehaus.plexus.archivers.config.FileMode} and
  *       {@link org.codehaus.plexus.archivers.config.DirectoryMode}.</li>
+ *   <li>options: {@link org.codehaus.plexus.archivers.config.CreateOption},
+ *       {@link org.codehaus.plexus.archivers.config.ExtractOption},
+ *       {@link org.codehaus.plexus.archivers.config.DirectoryScanOption},
+ *       {@link org.codehaus.plexus.archivers.config.ArchiveScanOption}.</li>
  * </ul>
  *
  * @since 5.0.0

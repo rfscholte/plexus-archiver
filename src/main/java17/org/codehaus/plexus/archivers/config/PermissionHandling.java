@@ -18,7 +18,7 @@
 package org.codehaus.plexus.archivers.config;
 
 /**
- * Controls whether source permissions are preserved.
+ * Controls whether permissions stored in the archive are applied to extracted files.
  *
  * @since 5.0.0
  */

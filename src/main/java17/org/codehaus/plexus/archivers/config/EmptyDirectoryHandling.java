@@ -18,7 +18,7 @@
 package org.codehaus.plexus.archivers.config;
 
 /**
- * Controls whether empty directories are included in an archive.
+ * Controls whether empty directories are included; an archive-wide default in ArchiverSettings or a per-scan option.
  *
  * @since 5.0.0
  */

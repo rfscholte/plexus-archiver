@@ -30,8 +30,8 @@ import org.codehaus.plexus.archivers.config.ResourceScan;
  * <ul>
  *   <li><b>addResource</b>: repeatable; resources are added in call order.</li>
  *   <li>All other setters are single-valued; last call wins (replace semantics).</li>
- *   <li>Operation-wide settings apply as defaults for all resources unless a
- *       lower-level setting is explicitly supported and set.</li>
+ *   <li>Settings documented as archive-wide defaults apply to all resources unless overridden
+ *       by an option of the {@link ResourceScan}.</li>
  * </ul>
  *
  * @since 5.0.0
