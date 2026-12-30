@@ -19,7 +19,6 @@ package org.codehaus.plexus.archivers.settings;
 import java.util.function.Consumer;
 
 import org.codehaus.plexus.archivers.config.DuplicateHandling;
-import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
 import org.codehaus.plexus.archivers.config.PermissionPolicy;
 import org.codehaus.plexus.archivers.config.ResourceScan;
 
@@ -44,13 +43,6 @@ public interface ArchiverSettings {
      * <p>Repeatable.</p>
      */
     void addResource(ResourceScan scan, Consumer<ResourceEmitSettings> emit);
-
-    /**
-     * Archive-wide default for empty directories.
-     *
-     * <p>Single-valued; last call wins.</p>
-     */
-    void setEmptyDirectoryHandling(EmptyDirectoryHandling handling);
 
     /**
      * Duplicate entry policy.

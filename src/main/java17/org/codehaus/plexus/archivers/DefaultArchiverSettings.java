@@ -22,7 +22,6 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import org.codehaus.plexus.archivers.config.DuplicateHandling;
-import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
 import org.codehaus.plexus.archivers.config.PermissionPolicy;
 import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.codehaus.plexus.archivers.settings.ArchiverSettings;
@@ -31,7 +30,6 @@ import org.codehaus.plexus.archivers.settings.ResourceEmitSettings;
 final class DefaultArchiverSettings implements ArchiverSettings {
 
     private final List<Resource> resources = new ArrayList<>();
-    private EmptyDirectoryHandling emptyDirectoryHandling;
     private DuplicateHandling duplicateHandling;
     private PermissionPolicy permissionPolicy;
 
@@ -42,11 +40,6 @@ final class DefaultArchiverSettings implements ArchiverSettings {
         DefaultResourceEmitSettings emitSettings = new DefaultResourceEmitSettings();
         emit.accept(emitSettings);
         resources.add(new Resource(scan, emitSettings));
-    }
-
-    @Override
-    public void setEmptyDirectoryHandling(EmptyDirectoryHandling handling) {
-        this.emptyDirectoryHandling = handling;
     }
 
     @Override
@@ -61,10 +54,6 @@ final class DefaultArchiverSettings implements ArchiverSettings {
 
     List<Resource> resources() {
         return List.copyOf(resources);
-    }
-
-    EmptyDirectoryHandling emptyDirectoryHandling() {
-        return emptyDirectoryHandling;
     }
 
     DuplicateHandling duplicateHandling() {

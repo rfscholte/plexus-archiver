@@ -8,7 +8,6 @@ import org.codehaus.plexus.archiver.diags.NoOpArchiver;
 import org.codehaus.plexus.archivers.config.ArchiveCreation;
 import org.codehaus.plexus.archivers.config.ArchiverFinalizationPolicy;
 import org.codehaus.plexus.archivers.config.DuplicateHandling;
-import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
 import org.codehaus.plexus.archivers.config.FilePermissions;
 import org.codehaus.plexus.archivers.config.PermissionPolicy;
 import org.codehaus.plexus.archivers.provider.AbstractArchiverProvider;
@@ -24,7 +23,6 @@ class ConfiguringArchiverFactoryIT {
     void mapsArchiverSettings(@TempDir Path directory) {
         CapturingArchiver archiver = new CapturingArchiver();
         ArchiverConfigurer configurer = ArchiverConfigurer.config(settings -> {
-                    settings.setEmptyDirectoryHandling(EmptyDirectoryHandling.EXCLUDE);
                     settings.setDuplicateHandling(DuplicateHandling.SKIP);
                     settings.setPermissionPolicy(PermissionPolicy.umask(FilePermissions.ofMode(022)));
                 })
@@ -34,7 +32,6 @@ class ConfiguringArchiverFactoryIT {
                 .newArchiver(configurer, ArchiveCreation.ALWAYS);
 
         assertThat(actual).isSameAs(archiver);
-        assertThat(archiver.includeEmptyDirs).isFalse();
         assertThat(archiver.forced).isTrue();
         assertThat(archiver.duplicateBehavior).isEqualTo(Archiver.DUPLICATES_SKIP);
         assertThat(archiver.umask).isEqualTo(022);
@@ -68,16 +65,10 @@ class ConfiguringArchiverFactoryIT {
     }
 
     private static final class CapturingArchiver extends NoOpArchiver {
-        private boolean includeEmptyDirs = true;
         private boolean forced;
         private String duplicateBehavior;
         private Integer umask;
         private File dotFileDirectory;
-
-        @Override
-        public void setIncludeEmptyDirs(boolean includeEmptyDirs) {
-            this.includeEmptyDirs = includeEmptyDirs;
-        }
 
         @Override
         public void setForced(boolean forced) {

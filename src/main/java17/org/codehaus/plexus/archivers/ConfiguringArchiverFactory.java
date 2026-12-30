@@ -69,9 +69,6 @@ final class ConfiguringArchiverFactory {
         }
 
         DefaultArchiverSettings settings = config.archiverSettings();
-        if (settings.emptyDirectoryHandling() != null) {
-            archiver.setIncludeEmptyDirs(settings.emptyDirectoryHandling() == EmptyDirectoryHandling.INCLUDE);
-        }
         if (settings.duplicateHandling() != null) {
             archiver.setDuplicateBehavior(toDuplicateBehavior(settings.duplicateHandling()));
         }
