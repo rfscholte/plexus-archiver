@@ -22,7 +22,8 @@ package org.codehaus.plexus.archivers.config;
  *
  * @since 5.0.0
  */
-public sealed interface EmptyDirectoryHandling permits FixedEmptyDirectoryHandling {
+public sealed interface EmptyDirectoryHandling extends DirectoryScanOption, ArchiveScanOption
+        permits FixedEmptyDirectoryHandling {
     EmptyDirectoryHandling INCLUDE = new FixedEmptyDirectoryHandling(true);
     EmptyDirectoryHandling EXCLUDE = new FixedEmptyDirectoryHandling(false);
 }

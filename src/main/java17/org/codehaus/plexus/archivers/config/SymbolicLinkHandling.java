@@ -22,7 +22,7 @@ package org.codehaus.plexus.archivers.config;
  *
  * @since 5.0.0
  */
-public sealed interface SymbolicLinkHandling permits FixedSymbolicLinkHandling {
+public sealed interface SymbolicLinkHandling extends DirectoryScanOption permits FixedSymbolicLinkHandling {
     SymbolicLinkHandling FOLLOW = new FixedSymbolicLinkHandling(true);
     SymbolicLinkHandling PRESERVE = new FixedSymbolicLinkHandling(false);
 }

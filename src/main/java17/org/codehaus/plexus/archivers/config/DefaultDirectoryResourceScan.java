@@ -3,24 +3,27 @@ package org.codehaus.plexus.archivers.config;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
 import java.util.Objects;
+import java.util.Set;
 
 final class DefaultDirectoryResourceScan implements ResourceScan.DirectoryScan {
 
     private final Path directory;
     private final PathMatcher matcher;
+    private final Set<DirectoryScanOption> options;
 
-    DefaultDirectoryResourceScan(Path directory) {
-        this(directory, path -> true);
+    DefaultDirectoryResourceScan(Path directory, DirectoryScanOption... options) {
+        this(directory, path -> true, Set.of(Objects.requireNonNull(options, "options")));
     }
 
-    private DefaultDirectoryResourceScan(Path directory, PathMatcher matcher) {
+    private DefaultDirectoryResourceScan(Path directory, PathMatcher matcher, Set<DirectoryScanOption> options) {
         this.directory = Objects.requireNonNull(directory, "directory");
         this.matcher = Objects.requireNonNull(matcher, "matcher");
+        this.options = options;
     }
 
     @Override
     public DefaultDirectoryResourceScan matching(PathMatcher matcher) {
-        return new DefaultDirectoryResourceScan(directory, matcher);
+        return new DefaultDirectoryResourceScan(directory, matcher, options);
     }
 
     @Override
@@ -31,5 +34,10 @@ final class DefaultDirectoryResourceScan implements ResourceScan.DirectoryScan {
     @Override
     public PathMatcher matcher() {
         return matcher;
+    }
+
+    @Override
+    public Set<DirectoryScanOption> options() {
+        return options;
     }
 }

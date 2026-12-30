@@ -16,7 +16,6 @@
  */
 package org.codehaus.plexus.archivers.settings;
 
-import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
 import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.codehaus.plexus.components.io.filemappers.FileMapper;
 import org.codehaus.plexus.components.io.functions.InputStreamTransformer;
@@ -31,8 +30,6 @@ import org.codehaus.plexus.components.io.functions.InputStreamTransformer;
 public interface ResourceEmitSettings {
 
     void setPrefix(String prefix);
-
-    void setEmptyDirectoryHandling(EmptyDirectoryHandling handling);
 
     /**
      * Ordered file mappers; applied in list order.

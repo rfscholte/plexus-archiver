@@ -30,15 +30,18 @@ import org.codehaus.plexus.archiver.util.DefaultFileSet;
 import org.codehaus.plexus.archivers.DefaultArchiverSettings.Resource;
 import org.codehaus.plexus.archivers.config.ArchiveCreation;
 import org.codehaus.plexus.archivers.config.ArchiveEntryMatcher;
+import org.codehaus.plexus.archivers.config.ArchiveScanOption;
 import org.codehaus.plexus.archivers.config.ArchiverFinalizationPolicy;
 import org.codehaus.plexus.archivers.config.CreateOption;
 import org.codehaus.plexus.archivers.config.DirectoryMode;
+import org.codehaus.plexus.archivers.config.DirectoryScanOption;
 import org.codehaus.plexus.archivers.config.DuplicateHandling;
 import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
 import org.codehaus.plexus.archivers.config.FileMode;
 import org.codehaus.plexus.archivers.config.FilePermissions;
 import org.codehaus.plexus.archivers.config.PermissionPolicy;
 import org.codehaus.plexus.archivers.config.ResourceScan;
+import org.codehaus.plexus.archivers.config.SymbolicLinkHandling;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
 import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 
@@ -172,6 +175,7 @@ final class ConfiguringArchiverFactory {
             DefaultFileSet fileSet = new DefaultFileSet(scan.directory().toFile());
             fileSet.setFileSelectors(new FileSelector[] {FileSelectors.from(scan.directory(), scan.matcher())});
             emit(fileSet, resource.emit());
+            scan.options().forEach(directoryScanOption(fileSet));
             archiver.addFileSet(fileSet);
         } else if (resource.scan() instanceof ResourceScan.ArchiveScan scan) {
             DefaultArchivedFileSet fileSet =
@@ -183,6 +187,7 @@ final class ConfiguringArchiverFactory {
             fileSet.setFileSelectors(
                     new FileSelector[] {fileInfo -> matcher.matches(new FileInfoArchiveEntry(fileInfo))});
             emit(fileSet, resource.emit());
+            scan.options().forEach(archiveScanOption(fileSet));
             if (archiver instanceof AbstractArchiver abstractArchiver) {
                 abstractArchiver.setResourceCollectionRegistry(registry.get());
             }
@@ -197,15 +202,36 @@ final class ConfiguringArchiverFactory {
         if (emit.prefix() != null) {
             fileSet.setPrefix(emit.prefix());
         }
-        if (emit.emptyDirectoryHandling() != null) {
-            fileSet.setIncludingEmptyDirectories(emit.emptyDirectoryHandling() == EmptyDirectoryHandling.INCLUDE);
-        }
         if (emit.fileMappers() != null) {
             fileSet.setFileMappers(emit.fileMappers());
         }
         if (emit.streamTransformer() != null) {
             fileSet.setStreamTransformer(emit.streamTransformer());
         }
+    }
+
+    private static Consumer<DirectoryScanOption> directoryScanOption(DefaultFileSet fileSet) {
+        return option -> {
+            if (option instanceof EmptyDirectoryHandling handling) {
+                fileSet.setIncludingEmptyDirectories(handling == EmptyDirectoryHandling.INCLUDE);
+            } else if (option instanceof SymbolicLinkHandling handling) {
+                fileSet.setFollowingSymLinks(handling == SymbolicLinkHandling.FOLLOW);
+            } else {
+                throw new IncompatibleClassChangeError("Unsupported DirectoryScanOption implementation: "
+                        + option.getClass().getName());
+            }
+        };
+    }
+
+    private static Consumer<ArchiveScanOption> archiveScanOption(DefaultArchivedFileSet fileSet) {
+        return option -> {
+            if (option instanceof EmptyDirectoryHandling handling) {
+                fileSet.setIncludingEmptyDirectories(handling == EmptyDirectoryHandling.INCLUDE);
+            } else {
+                throw new IncompatibleClassChangeError("Unsupported ArchiveScanOption implementation: "
+                        + option.getClass().getName());
+            }
+        };
     }
 
     private static Consumer<ArchiverFinalizationPolicy> finalizer(Archiver archiver) {

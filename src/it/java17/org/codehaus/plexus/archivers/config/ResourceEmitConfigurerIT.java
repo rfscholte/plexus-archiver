@@ -63,15 +63,13 @@ class ResourceEmitConfigurerIT {
 
         ArchiverConfigurer configuration = ArchiverConfigurer.config(settings -> {
             // First resource: include empty directories
-            settings.addResource(ResourceScan.fromDirectory(dir1), emit -> {
+            settings.addResource(ResourceScan.fromDirectory(dir1, EmptyDirectoryHandling.INCLUDE), emit -> {
                 emit.setPrefix("with-empty/");
-                emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.INCLUDE);
             });
 
             // Second resource: exclude empty directories
-            settings.addResource(ResourceScan.fromDirectory(dir2), emit -> {
+            settings.addResource(ResourceScan.fromDirectory(dir2, EmptyDirectoryHandling.EXCLUDE), emit -> {
                 emit.setPrefix("no-empty/");
-                emit.setEmptyDirectoryHandling(EmptyDirectoryHandling.EXCLUDE);
             });
         });
 

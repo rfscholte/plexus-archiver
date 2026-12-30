@@ -16,7 +16,6 @@
  */
 package org.codehaus.plexus.archivers;
 
-import org.codehaus.plexus.archivers.config.EmptyDirectoryHandling;
 import org.codehaus.plexus.archivers.settings.ResourceEmitSettings;
 import org.codehaus.plexus.components.io.filemappers.FileMapper;
 import org.codehaus.plexus.components.io.functions.InputStreamTransformer;
@@ -24,18 +23,12 @@ import org.codehaus.plexus.components.io.functions.InputStreamTransformer;
 final class DefaultResourceEmitSettings implements ResourceEmitSettings {
 
     private String prefix;
-    private EmptyDirectoryHandling emptyDirectoryHandling;
     private FileMapper[] fileMappers;
     private InputStreamTransformer streamTransformer;
 
     @Override
     public void setPrefix(String prefix) {
         this.prefix = prefix;
-    }
-
-    @Override
-    public void setEmptyDirectoryHandling(EmptyDirectoryHandling handling) {
-        this.emptyDirectoryHandling = handling;
     }
 
     @Override
@@ -50,10 +43,6 @@ final class DefaultResourceEmitSettings implements ResourceEmitSettings {
 
     String prefix() {
         return prefix;
-    }
-
-    EmptyDirectoryHandling emptyDirectoryHandling() {
-        return emptyDirectoryHandling;
     }
 
     FileMapper[] fileMappers() {
