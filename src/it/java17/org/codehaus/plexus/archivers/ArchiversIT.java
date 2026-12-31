@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.zip.ZipFile;
 
+import org.codehaus.plexus.archivers.config.ArchiveEntryTransformer;
 import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -21,7 +22,7 @@ class ArchiversIT {
         Path destination = Files.createDirectory(tempDirectory.resolve("extracted"));
 
         ArchiveCreator creator = Archivers.createArchiver(ArchiverConfigurer.config(settings -> {
-            settings.addResource(ResourceScan.fromDirectory(source), emit -> emit.setPrefix("content/"));
+            settings.addResource(ResourceScan.fromDirectory(source), ArchiveEntryTransformer.prefix("content/"));
         }));
 
         creator.createArchive(archive);

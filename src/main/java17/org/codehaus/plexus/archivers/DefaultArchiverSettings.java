@@ -19,13 +19,12 @@ package org.codehaus.plexus.archivers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Consumer;
 
+import org.codehaus.plexus.archivers.config.ArchiveEntryTransformer;
 import org.codehaus.plexus.archivers.config.DuplicateHandling;
 import org.codehaus.plexus.archivers.config.PermissionPolicy;
 import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.codehaus.plexus.archivers.settings.ArchiverSettings;
-import org.codehaus.plexus.archivers.settings.ResourceEmitSettings;
 
 final class DefaultArchiverSettings implements ArchiverSettings {
 
@@ -34,12 +33,9 @@ final class DefaultArchiverSettings implements ArchiverSettings {
     private PermissionPolicy permissionPolicy;
 
     @Override
-    public void addResource(ResourceScan scan, Consumer<ResourceEmitSettings> emit) {
+    public void addResource(ResourceScan scan, ArchiveEntryTransformer... transformers) {
         Objects.requireNonNull(scan, "scan");
-        Objects.requireNonNull(emit, "emit");
-        DefaultResourceEmitSettings emitSettings = new DefaultResourceEmitSettings();
-        emit.accept(emitSettings);
-        resources.add(new Resource(scan, emitSettings));
+        resources.add(new Resource(scan, List.of(transformers)));
     }
 
     @Override
@@ -64,5 +60,5 @@ final class DefaultArchiverSettings implements ArchiverSettings {
         return permissionPolicy;
     }
 
-    record Resource(ResourceScan scan, DefaultResourceEmitSettings emit) {}
+    record Resource(ResourceScan scan, List<ArchiveEntryTransformer> transformers) {}
 }

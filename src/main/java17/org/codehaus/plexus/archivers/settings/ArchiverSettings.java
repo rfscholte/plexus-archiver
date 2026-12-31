@@ -16,8 +16,7 @@
  */
 package org.codehaus.plexus.archivers.settings;
 
-import java.util.function.Consumer;
-
+import org.codehaus.plexus.archivers.config.ArchiveEntryTransformer;
 import org.codehaus.plexus.archivers.config.DuplicateHandling;
 import org.codehaus.plexus.archivers.config.PermissionPolicy;
 import org.codehaus.plexus.archivers.config.ResourceScan;
@@ -38,11 +37,11 @@ import org.codehaus.plexus.archivers.config.ResourceScan;
 public interface ArchiverSettings {
 
     /**
-     * Adds one source scan plus per-resource emit settings.
+     * Adds one source scan plus per-resource chain of transformers.
      *
      * <p>Repeatable.</p>
      */
-    void addResource(ResourceScan scan, Consumer<ResourceEmitSettings> emit);
+    void addResource(ResourceScan scan, ArchiveEntryTransformer... transformers);
 
     /**
      * Duplicate entry policy.

@@ -16,6 +16,7 @@
  */
 package org.codehaus.plexus.archivers;
 
+import java.io.File;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -23,10 +24,9 @@ import java.util.function.Supplier;
 
 import org.codehaus.plexus.archiver.AbstractArchiver;
 import org.codehaus.plexus.archiver.Archiver;
+import org.codehaus.plexus.archiver.ArchiverException;
+import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
 import org.codehaus.plexus.archiver.manager.ResourceCollectionRegistry;
-import org.codehaus.plexus.archiver.util.AbstractFileSet;
-import org.codehaus.plexus.archiver.util.DefaultArchivedFileSet;
-import org.codehaus.plexus.archiver.util.DefaultFileSet;
 import org.codehaus.plexus.archivers.DefaultArchiverSettings.Resource;
 import org.codehaus.plexus.archivers.config.ArchiveCreation;
 import org.codehaus.plexus.archivers.config.ArchiveEntryMatcher;
@@ -44,6 +44,11 @@ import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.codehaus.plexus.archivers.config.SymbolicLinkHandling;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
 import org.codehaus.plexus.components.io.fileselectors.FileSelector;
+import org.codehaus.plexus.components.io.resources.AbstractPlexusIoResourceCollection;
+import org.codehaus.plexus.components.io.resources.PlexusIoArchivedResourceCollection;
+import org.codehaus.plexus.components.io.resources.PlexusIoFileResourceCollection;
+import org.codehaus.plexus.components.io.resources.PlexusIoResourceCollection;
+import org.codehaus.plexus.components.io.resources.proxy.PlexusIoProxyResourceCollection;
 
 final class ConfiguringArchiverFactory {
 
@@ -167,52 +172,98 @@ final class ConfiguringArchiverFactory {
         };
     }
 
-    private void addResource(Archiver archiver, DefaultArchiverSettings.Resource resource) {
+    private void addResource(Archiver archiver, Resource resource) {
+        PlexusIoResourceCollection collection;
         if (resource.scan() instanceof ResourceScan.DirectoryScan scan) {
-            DefaultFileSet fileSet = new DefaultFileSet(scan.directory().toFile());
-            fileSet.setFileSelectors(new FileSelector[] {FileSelectors.from(scan.directory(), scan.matcher())});
-            emit(fileSet, resource.emit());
-            scan.options().forEach(directoryScanOption(fileSet));
-            archiver.addFileSet(fileSet);
+            collection = directoryCollection(archiver, scan);
         } else if (resource.scan() instanceof ResourceScan.ArchiveScan scan) {
-            DefaultArchivedFileSet fileSet =
-                    new DefaultArchivedFileSet(scan.archive().toFile());
-            // Exclusions are evaluated by the matcher, including any standard exclusions.
-            // Disable legacy exclusions so they cannot override the matcher's result.
-            fileSet.usingDefaultExcludes(false);
-            ArchiveEntryMatcher matcher = scan.matcher();
-            fileSet.setFileSelectors(
-                    new FileSelector[] {fileInfo -> matcher.matches(new FileInfoArchiveEntry(fileInfo))});
-            emit(fileSet, resource.emit());
-            scan.options().forEach(archiveScanOption(fileSet));
-            if (archiver instanceof AbstractArchiver abstractArchiver) {
-                abstractArchiver.setResourceCollectionRegistry(registry.get());
-            }
-            archiver.addArchivedFileSet(fileSet);
+            collection = archiveCollection(archiver, scan);
         } else {
             throw new IncompatibleClassChangeError("Unsupported ResourceScan implementation: "
                     + resource.scan().getClass().getName());
         }
+        archiver.addResources(
+                resource.transformers().isEmpty()
+                        ? collection
+                        : new TransformingResourceCollection(collection, resource.transformers()));
     }
 
-    private static void emit(AbstractFileSet<?> fileSet, DefaultResourceEmitSettings emit) {
-        if (emit.prefix() != null) {
-            fileSet.setPrefix(emit.prefix());
+    // Mirrors AbstractArchiver.addFileSet(FileSet)
+    private static PlexusIoResourceCollection directoryCollection(Archiver archiver, ResourceScan.DirectoryScan scan) {
+        File directory = scan.directory().toFile();
+        if (!directory.isDirectory()) {
+            throw new ArchiverException(directory.getAbsolutePath() + " isn't a directory.");
         }
-        if (emit.fileMappers() != null) {
-            fileSet.setFileMappers(emit.fileMappers());
+        PlexusIoFileResourceCollection collection = new PlexusIoFileResourceCollection();
+        collection.setBaseDir(directory);
+        // DefaultFileSet does not follow symbolic links by default, the collection does
+        collection.setFollowingSymLinks(false);
+        collection.setFileSelectors(new FileSelector[] {FileSelectors.from(scan.directory(), scan.matcher())});
+        if (archiver instanceof AbstractArchiver abstractArchiver) {
+            collection.setFilenameComparator(abstractArchiver.getFilenameComparator());
         }
-        if (emit.streamTransformer() != null) {
-            fileSet.setStreamTransformer(emit.streamTransformer());
+        if (archiver.getOverrideDirectoryMode() > -1
+                || archiver.getOverrideFileMode() > -1
+                || archiver.getOverrideUid() > -1
+                || archiver.getOverrideGid() > -1
+                || archiver.getOverrideUserName() != null
+                || archiver.getOverrideGroupName() != null) {
+            collection.setOverrideAttributes(
+                    archiver.getOverrideUid(),
+                    archiver.getOverrideUserName(),
+                    archiver.getOverrideGid(),
+                    archiver.getOverrideGroupName(),
+                    archiver.getOverrideFileMode(),
+                    archiver.getOverrideDirectoryMode());
         }
+        if (archiver.getDefaultDirectoryMode() > -1 || archiver.getDefaultFileMode() > -1) {
+            collection.setDefaultAttributes(
+                    -1, null, -1, null, archiver.getDefaultFileMode(), archiver.getDefaultDirectoryMode());
+        }
+        scan.options().forEach(directoryScanOption(collection));
+        return collection;
     }
 
-    private static Consumer<DirectoryScanOption> directoryScanOption(DefaultFileSet fileSet) {
+    // Mirrors AbstractArchiver.asResourceCollection(ArchivedFileSet, Charset)
+    private PlexusIoResourceCollection archiveCollection(Archiver archiver, ResourceScan.ArchiveScan scan) {
+        File archive = scan.archive().toFile();
+        PlexusIoResourceCollection resources;
+        try {
+            resources = registry.get().getResourceCollection(archive);
+        } catch (NoSuchArchiverException e) {
+            throw new ArchiverException(
+                    "Error adding archived file-set. PlexusIoResourceCollection not found for: " + archive, e);
+        }
+        if (!(resources instanceof PlexusIoArchivedResourceCollection archived)) {
+            throw new ArchiverException("Expected " + PlexusIoArchivedResourceCollection.class.getName() + ", got "
+                    + resources.getClass().getName());
+        }
+        archived.setFile(archive);
+
+        PlexusIoProxyResourceCollection proxy = new PlexusIoProxyResourceCollection(resources);
+        // Exclusions are evaluated by the matcher, including any standard exclusions.
+        // Disable legacy exclusions so they cannot override the matcher's result.
+        proxy.setUsingDefaultExcludes(false);
+        ArchiveEntryMatcher matcher = scan.matcher();
+        proxy.setFileSelectors(new FileSelector[] {fileInfo -> matcher.matches(new FileInfoArchiveEntry(fileInfo))});
+        if (archiver.getOverrideDirectoryMode() > -1 || archiver.getOverrideFileMode() > -1) {
+            proxy.setOverrideAttributes(
+                    -1, null, -1, null, archiver.getOverrideFileMode(), archiver.getOverrideDirectoryMode());
+        }
+        if (archiver.getDefaultDirectoryMode() > -1 || archiver.getDefaultFileMode() > -1) {
+            proxy.setDefaultAttributes(
+                    -1, null, -1, null, archiver.getDefaultFileMode(), archiver.getDefaultDirectoryMode());
+        }
+        scan.options().forEach(archiveScanOption(proxy));
+        return proxy;
+    }
+
+    private static Consumer<DirectoryScanOption> directoryScanOption(PlexusIoFileResourceCollection collection) {
         return option -> {
             if (option instanceof EmptyDirectoryHandling handling) {
-                fileSet.setIncludingEmptyDirectories(handling == EmptyDirectoryHandling.INCLUDE);
+                collection.setIncludingEmptyDirectories(handling == EmptyDirectoryHandling.INCLUDE);
             } else if (option instanceof SymbolicLinkHandling handling) {
-                fileSet.setFollowingSymLinks(handling == SymbolicLinkHandling.FOLLOW);
+                collection.setFollowingSymLinks(handling == SymbolicLinkHandling.FOLLOW);
             } else {
                 throw new IncompatibleClassChangeError("Unsupported DirectoryScanOption implementation: "
                         + option.getClass().getName());
@@ -220,10 +271,10 @@ final class ConfiguringArchiverFactory {
         };
     }
 
-    private static Consumer<ArchiveScanOption> archiveScanOption(DefaultArchivedFileSet fileSet) {
+    private static Consumer<ArchiveScanOption> archiveScanOption(AbstractPlexusIoResourceCollection collection) {
         return option -> {
             if (option instanceof EmptyDirectoryHandling handling) {
-                fileSet.setIncludingEmptyDirectories(handling == EmptyDirectoryHandling.INCLUDE);
+                collection.setIncludingEmptyDirectories(handling == EmptyDirectoryHandling.INCLUDE);
             } else {
                 throw new IncompatibleClassChangeError("Unsupported ArchiveScanOption implementation: "
                         + option.getClass().getName());

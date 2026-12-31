@@ -93,8 +93,8 @@ class ArchiveExtractorIT {
         Files.writeString(source.resolve("docs/guide.txt"), "guide");
 
         Path archive = tempDir.resolve("archive.zip");
-        Archivers.createArchiver(ArchiverConfigurer.config(
-                        settings -> settings.addResource(ResourceScan.fromDirectory(source), emit -> {})))
+        Archivers.createArchiver(
+                        ArchiverConfigurer.config(settings -> settings.addResource(ResourceScan.fromDirectory(source))))
                 .createArchive(archive);
         return archive;
     }
