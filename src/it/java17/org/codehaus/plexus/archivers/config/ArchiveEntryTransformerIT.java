@@ -31,9 +31,9 @@ class ArchiveEntryTransformerIT {
         Path archivePath = tempDir.resolve("archive.zip");
 
         ArchiverConfigurer configuration = ArchiverConfigurer.config(settings -> {
-            settings.addResource(ResourceScan.fromDirectory(dir1), ArchiveEntryTransformer.prefix("first/"));
+            settings.addResources(ResourceScan.fromDirectory(dir1), ArchiveEntryTransformer.prefix("first/"));
 
-            settings.addResource(ResourceScan.fromDirectory(dir2), ArchiveEntryTransformer.prefix("second/"));
+            settings.addResources(ResourceScan.fromDirectory(dir2), ArchiveEntryTransformer.prefix("second/"));
         });
 
         Archivers.createArchiver(configuration).createArchive(archivePath);

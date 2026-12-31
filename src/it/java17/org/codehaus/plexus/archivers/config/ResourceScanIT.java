@@ -26,7 +26,7 @@ class ResourceScanIT {
         Files.writeString(source.resolve("b.md"), "b");
         Path archive = tempDir.resolve("out.zip");
 
-        Archivers.createArchiver(ArchiverConfigurer.config(settings -> settings.addResource(
+        Archivers.createArchiver(ArchiverConfigurer.config(settings -> settings.addResources(
                         ResourceScan.fromDirectory(source)
                                 .matching(NamePatternBuilder.includes("**/*.txt")
                                         .excludes("**/ignored.txt")
@@ -44,12 +44,12 @@ class ResourceScanIT {
         Files.writeString(source.resolve("module-info.class"), "m");
         Files.writeString(source.resolve("readme.txt"), "r");
         Path dependency = tempDir.resolve("dependency.jar");
-        Archivers.createArchiver(
-                        ArchiverConfigurer.config(settings -> settings.addResource(ResourceScan.fromDirectory(source))))
+        Archivers.createArchiver(ArchiverConfigurer.config(
+                        settings -> settings.addResources(ResourceScan.fromDirectory(source))))
                 .createArchive(dependency);
 
         Path archive = tempDir.resolve("out.zip");
-        Archivers.createArchiver(ArchiverConfigurer.config(settings -> settings.addResource(
+        Archivers.createArchiver(ArchiverConfigurer.config(settings -> settings.addResources(
                         ResourceScan.fromArchive(dependency)
                                 .matching(NamePatternBuilder.includes("**/*.class")
                                         .excludes("module-info.class")
@@ -73,12 +73,12 @@ class ResourceScanIT {
 
         ArchiverConfigurer configuration = ArchiverConfigurer.config(settings -> {
             // First resource: include empty directories
-            settings.addResource(
+            settings.addResources(
                     ResourceScan.fromDirectory(dir1, EmptyDirectoryHandling.INCLUDE),
                     ArchiveEntryTransformer.prefix("with-empty/"));
 
             // Second resource: exclude empty directories
-            settings.addResource(
+            settings.addResources(
                     ResourceScan.fromDirectory(dir2, EmptyDirectoryHandling.EXCLUDE),
                     ArchiveEntryTransformer.prefix("no-empty/"));
         });

@@ -22,7 +22,7 @@ class ArchiversIT {
         Path destination = Files.createDirectory(tempDirectory.resolve("extracted"));
 
         ArchiveCreator creator = Archivers.createArchiver(ArchiverConfigurer.config(settings -> {
-            settings.addResource(ResourceScan.fromDirectory(source), ArchiveEntryTransformer.prefix("content/"));
+            settings.addResources(ResourceScan.fromDirectory(source), ArchiveEntryTransformer.prefix("content/"));
         }));
 
         creator.createArchive(archive);

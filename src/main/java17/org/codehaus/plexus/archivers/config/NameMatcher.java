@@ -27,4 +27,17 @@ import java.nio.file.PathMatcher;
  *
  * @since 5.0.0
  */
-public interface NameMatcher extends PathMatcher, ArchiveEntryMatcher {}
+public interface NameMatcher extends PathMatcher, ArchiveEntryMatcher {
+
+    /**
+     * Creates a matcher for the given inclusion patterns, using the defaults of {@link NamePatternBuilder}.
+     *
+     * <p>Shorthand for {@code NamePatternBuilder.includes(patterns).toMatcher()}.</p>
+     *
+     * @param patterns the inclusion patterns
+     * @return a matcher for the inclusion patterns
+     */
+    static NameMatcher includes(String... patterns) {
+        return NamePatternBuilder.includes(patterns).toMatcher();
+    }
+}

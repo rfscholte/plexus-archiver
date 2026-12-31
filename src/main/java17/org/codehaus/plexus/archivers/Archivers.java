@@ -18,7 +18,6 @@ package org.codehaus.plexus.archivers;
 
 import javax.annotation.Nonnull;
 
-import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.ServiceLoader;
@@ -26,8 +25,6 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import org.codehaus.plexus.archiver.Archiver;
-import org.codehaus.plexus.archiver.ArchiverException;
-import org.codehaus.plexus.archiver.UnArchiver;
 import org.codehaus.plexus.archiver.manager.DefaultResourceCollectionRegistry;
 import org.codehaus.plexus.archiver.manager.FileNames;
 import org.codehaus.plexus.archiver.manager.NoSuchArchiverException;
@@ -113,27 +110,7 @@ public final class Archivers {
         Objects.requireNonNull(lookup, "lookup");
 
         ServiceLoader<UnArchiverProvider> providers = lookup.load(UnArchiverProvider.class);
-        return (srcFile, options) -> {
-            Objects.requireNonNull(srcFile, "srcFile");
-            String format = FileNames.getFileExtension(srcFile);
 
-            UnArchiverProvider provider = providers.stream()
-                    .map(ServiceLoader.Provider::get)
-                    .filter(p -> p.getName().equals(format))
-                    .findFirst()
-                    .orElseThrow(() -> new NoSuchArchiverException(format));
-
-            UnArchiver unArchiver = new ConfiguringUnArchiverFactory(provider).newUnArchiver(configuration, options);
-            unArchiver.setSourceFile(srcFile.toFile());
-            try {
-                unArchiver.extract();
-            } catch (ArchiverException e) {
-                // restore from inconsistent behavior between archiver and unarchiver
-                if (e.getCause() instanceof IOException ioe) {
-                    throw ioe;
-                }
-                throw e;
-            }
-        };
+        return new UnArchiverExtractor(providers, configuration);
     }
 }

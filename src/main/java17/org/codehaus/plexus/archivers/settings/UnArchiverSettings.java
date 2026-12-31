@@ -17,16 +17,22 @@
 package org.codehaus.plexus.archivers.settings;
 
 import java.nio.file.Path;
-import java.util.List;
 
-import org.codehaus.plexus.components.io.filemappers.FileMapper;
-import org.codehaus.plexus.components.io.fileselectors.FileSelector;
+import org.codehaus.plexus.archivers.config.ArchiveEntryMatcher;
+import org.codehaus.plexus.archivers.config.ArchiveEntryTransformer;
 
 public interface UnArchiverSettings {
 
     void setDestination(Path destinationDirectory);
 
-    void setFileMappers(List<FileMapper> fileMappers);
-
-    void setFileSelectors(List<FileSelector> fileSelectors);
+    /**
+     * Emits all entries matching the matcher, transformed by the given transformers in order.
+     *
+     * <p>Repeatable. Without any call all entries are emitted unchanged.
+     * An entry matching several calls is emitted once per call.</p>
+     *
+     * <p>Only the entry name can be transformed during extraction;
+     * transforming content results in an {@link UnsupportedOperationException}.</p>
+     */
+    void emitEntries(ArchiveEntryMatcher matcher, ArchiveEntryTransformer... transformers);
 }

@@ -34,7 +34,7 @@ class ExistingFileHandlingIT {
         // entries get an old timestamp, so the existing destination file is newer
         Archivers.createArchiver(ArchiverConfigurer.reproducible(rb ->
                                 rb.setOverrideLastModifiedTime(FileTime.from(Instant.parse("2020-01-01T00:00:00Z"))))
-                        .config(settings -> settings.addResource(ResourceScan.fromDirectory(source))))
+                        .config(settings -> settings.addResources(ResourceScan.fromDirectory(source))))
                 .createArchive(archive);
 
         Path destination = Files.createDirectories(tempDir.resolve("destination"));

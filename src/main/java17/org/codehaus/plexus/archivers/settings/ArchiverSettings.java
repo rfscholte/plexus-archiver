@@ -26,7 +26,7 @@ import org.codehaus.plexus.archivers.config.ResourceScan;
  *
  * <p>Multiplicity and precedence:
  * <ul>
- *   <li><b>addResource</b>: repeatable; resources are added in call order.</li>
+ *   <li><b>addResources</b>: repeatable; resources are added in call order.</li>
  *   <li>All other setters are single-valued; last call wins (replace semantics).</li>
  *   <li>Settings documented as archive-wide defaults apply to all resources unless overridden
  *       by an option of the {@link ResourceScan}.</li>
@@ -37,11 +37,11 @@ import org.codehaus.plexus.archivers.config.ResourceScan;
 public interface ArchiverSettings {
 
     /**
-     * Adds one source scan plus per-resource chain of transformers.
+     * Adds all resources found by the scan, transformed by the given transformers in order.
      *
      * <p>Repeatable.</p>
      */
-    void addResource(ResourceScan scan, ArchiveEntryTransformer... transformers);
+    void addResources(ResourceScan scan, ArchiveEntryTransformer... transformers);
 
     /**
      * Duplicate entry policy.

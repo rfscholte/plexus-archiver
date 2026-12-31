@@ -33,7 +33,7 @@ final class DefaultArchiverSettings implements ArchiverSettings {
     private PermissionPolicy permissionPolicy;
 
     @Override
-    public void addResource(ResourceScan scan, ArchiveEntryTransformer... transformers) {
+    public void addResources(ResourceScan scan, ArchiveEntryTransformer... transformers) {
         Objects.requireNonNull(scan, "scan");
         resources.add(new Resource(scan, List.of(transformers)));
     }

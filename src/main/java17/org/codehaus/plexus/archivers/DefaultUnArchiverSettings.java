@@ -17,17 +17,18 @@
 package org.codehaus.plexus.archivers;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
+import org.codehaus.plexus.archivers.config.ArchiveEntryMatcher;
+import org.codehaus.plexus.archivers.config.ArchiveEntryTransformer;
 import org.codehaus.plexus.archivers.settings.UnArchiverSettings;
-import org.codehaus.plexus.components.io.filemappers.FileMapper;
-import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 
 final class DefaultUnArchiverSettings implements UnArchiverSettings {
 
+    private final List<Emission> emissions = new ArrayList<>();
     private Path destination;
-    private List<FileMapper> fileMappers;
-    private List<FileSelector> fileSelectors;
 
     @Override
     public void setDestination(Path destination) {
@@ -35,24 +36,18 @@ final class DefaultUnArchiverSettings implements UnArchiverSettings {
     }
 
     @Override
-    public void setFileMappers(List<FileMapper> fileMappers) {
-        this.fileMappers = fileMappers == null ? null : List.copyOf(fileMappers);
-    }
-
-    @Override
-    public void setFileSelectors(List<FileSelector> fileSelectors) {
-        this.fileSelectors = fileSelectors == null ? null : List.copyOf(fileSelectors);
+    public void emitEntries(ArchiveEntryMatcher matcher, ArchiveEntryTransformer... transformers) {
+        Objects.requireNonNull(matcher, "matcher");
+        emissions.add(new Emission(matcher, List.of(transformers)));
     }
 
     Path destination() {
         return destination;
     }
 
-    List<FileMapper> fileMappers() {
-        return fileMappers;
+    List<Emission> emissions() {
+        return List.copyOf(emissions);
     }
 
-    List<FileSelector> fileSelectors() {
-        return fileSelectors;
-    }
+    record Emission(ArchiveEntryMatcher matcher, List<ArchiveEntryTransformer> transformers) {}
 }

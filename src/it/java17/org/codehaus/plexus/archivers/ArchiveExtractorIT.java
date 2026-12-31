@@ -2,11 +2,9 @@ package org.codehaus.plexus.archivers;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
+import org.codehaus.plexus.archivers.config.NameMatcher;
 import org.codehaus.plexus.archivers.config.ResourceScan;
-import org.codehaus.plexus.components.io.fileselectors.FileSelector;
-import org.codehaus.plexus.components.io.fileselectors.IncludeExcludeFileSelector;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -21,7 +19,7 @@ class ArchiveExtractorIT {
 
         Archivers.createUnArchiver(UnArchiverConfigurer.config(settings -> {
                     settings.setDestination(destination);
-                    settings.setFileSelectors(List.of(includes("**/*.txt")));
+                    settings.emitEntries(NameMatcher.includes("**/*.txt"));
                 }))
                 .extractArchive(archive);
 
@@ -37,8 +35,7 @@ class ArchiveExtractorIT {
 
         Archivers.createUnArchiver(UnArchiverConfigurer.config(settings -> {
                     settings.setDestination(destination);
-                    settings.setFileSelectors(
-                            List.of(entry -> entry.isFile() && entry.getName().startsWith("docs/")));
+                    settings.emitEntries(entry -> entry.isFile() && entry.name().startsWith("docs/"));
                 }))
                 .extractArchive(archive);
 
@@ -54,35 +51,14 @@ class ArchiveExtractorIT {
 
         Archivers.createUnArchiver(UnArchiverConfigurer.config(settings -> {
                     settings.setDestination(destination);
-                    settings.setFileSelectors(List.of(includes("**/*.txt"), includes("docs/**")));
+                    settings.emitEntries(e -> NameMatcher.includes("**/*.txt").matches(e)
+                            && NameMatcher.includes("docs/**").matches(e));
                 }))
                 .extractArchive(archive);
 
         assertThat(destination.resolve("docs/guide.txt")).hasContent("guide");
         assertThat(destination.resolve("readme.txt")).doesNotExist();
         assertThat(destination.resolve("config.xml")).doesNotExist();
-    }
-
-    @Test
-    void lastSelectionWins(@TempDir Path tempDir) throws Exception {
-        Path archive = createArchive(tempDir);
-        Path destination = Files.createDirectories(tempDir.resolve("destination"));
-
-        Archivers.createUnArchiver(UnArchiverConfigurer.config(settings -> {
-                    settings.setDestination(destination);
-                    settings.setFileSelectors(List.of(entry -> false));
-                    settings.setFileSelectors(List.of(includes("*.xml")));
-                }))
-                .extractArchive(archive);
-
-        assertThat(destination.resolve("config.xml")).hasContent("<config/>");
-        assertThat(destination.resolve("readme.txt")).doesNotExist();
-    }
-
-    private static FileSelector includes(String... patterns) {
-        IncludeExcludeFileSelector selector = new IncludeExcludeFileSelector();
-        selector.setIncludes(patterns);
-        return selector;
     }
 
     private static Path createArchive(Path tempDir) throws Exception {
@@ -93,8 +69,8 @@ class ArchiveExtractorIT {
         Files.writeString(source.resolve("docs/guide.txt"), "guide");
 
         Path archive = tempDir.resolve("archive.zip");
-        Archivers.createArchiver(
-                        ArchiverConfigurer.config(settings -> settings.addResource(ResourceScan.fromDirectory(source))))
+        Archivers.createArchiver(ArchiverConfigurer.config(
+                        settings -> settings.addResources(ResourceScan.fromDirectory(source))))
                 .createArchive(archive);
         return archive;
     }

@@ -49,7 +49,7 @@ class ReproducibleBuildConfigurerIT {
                     rb.setOverrideGroupName("root");
                 })
                 .config(as -> {
-                    as.addResource(ResourceScan.fromDirectory(sourceDir), ArchiveEntryTransformer.prefix("root/"));
+                    as.addResources(ResourceScan.fromDirectory(sourceDir), ArchiveEntryTransformer.prefix("root/"));
                 });
 
         Archivers.createArchiver(configuration).createArchive(archivePath);
@@ -118,7 +118,7 @@ class ReproducibleBuildConfigurerIT {
         Path archivePath = tempDir.resolve("archive.zip");
 
         ArchiverConfigurer configuration = ArchiverConfigurer.config(as -> {
-            as.addResource(ResourceScan.fromDirectory(sourceDir));
+            as.addResources(ResourceScan.fromDirectory(sourceDir));
         });
 
         Archivers.createArchiver(configuration).createArchive(archivePath);
@@ -138,7 +138,7 @@ class ReproducibleBuildConfigurerIT {
                     rb.setOverrideGroupName("root");
                 })
                 .config(as -> {
-                    as.addResource(ResourceScan.fromDirectory(sourceDir));
+                    as.addResources(ResourceScan.fromDirectory(sourceDir));
                 });
 
         Archivers.createArchiver(configuration).createArchive(archivePath);
