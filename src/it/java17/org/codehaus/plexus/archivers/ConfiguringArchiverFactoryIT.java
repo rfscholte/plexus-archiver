@@ -1,7 +1,12 @@
 package org.codehaus.plexus.archivers;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
+import java.util.ServiceLoader;
+import java.util.TimeZone;
 
 import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.diags.NoOpArchiver;
@@ -10,14 +15,23 @@ import org.codehaus.plexus.archivers.config.ArchiverFinalizationPolicy;
 import org.codehaus.plexus.archivers.config.DuplicateHandling;
 import org.codehaus.plexus.archivers.config.FilePermissions;
 import org.codehaus.plexus.archivers.config.PermissionPolicy;
+import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.codehaus.plexus.archivers.provider.AbstractArchiverProvider;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
+import org.codehaus.plexus.archivers.provider.ArchiverProviderDescriptor;
+import org.codehaus.plexus.archivers.provider.ArchiverProviderDescriptor.TimestampStorage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.Isolated;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Isolated("changes the default TimeZone")
 class ConfiguringArchiverFactoryIT {
+
+    private static final Path MODULE_SOURCE = Path.of("src/test/resources/java-module-descriptor");
 
     @Test
     void mapsArchiverSettings(@TempDir Path directory) {
@@ -50,6 +64,41 @@ class ConfiguringArchiverFactoryIT {
         assertThat(archiver.dotFileDirectory).isNull();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"zip", "mjar"})
+    void normalizesTimestampIndependentOfTimeZone(String format, @TempDir Path tempDir) throws Exception {
+        FileTime timestamp = FileTime.from(Instant.parse("2020-01-01T00:00:00Z"));
+        ArchiverConfigurer configurer = ArchiverConfigurer.reproducible(rb -> rb.setOverrideLastModifiedTime(timestamp))
+                .config(settings -> settings.addResources(ResourceScan.fromDirectory(MODULE_SOURCE)));
+
+        Path tokyo = createInTimeZone(format, configurer, tempDir.resolve("tokyo." + format), "Asia/Tokyo");
+        Path honolulu = createInTimeZone(format, configurer, tempDir.resolve("honolulu." + format), "Pacific/Honolulu");
+
+        assertThat(Files.readAllBytes(tokyo)).isEqualTo(Files.readAllBytes(honolulu));
+    }
+
+    private static Path createInTimeZone(String format, ArchiverConfigurer configurer, Path archive, String zoneId)
+            throws Exception {
+        TimeZone original = TimeZone.getDefault();
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone(zoneId));
+            Archiver archiver = new ConfiguringArchiverFactory(provider(format), () -> null).newArchiver(configurer);
+            archiver.setDestFile(archive.toFile());
+            archiver.createArchive();
+            return archive;
+        } finally {
+            TimeZone.setDefault(original);
+        }
+    }
+
+    private static ArchiverProvider provider(String name) {
+        return ServiceLoader.load(ArchiverProvider.class).stream()
+                .map(ServiceLoader.Provider::get)
+                .filter(p -> p.getName().equals(name))
+                .findFirst()
+                .orElseThrow();
+    }
+
     private static ArchiverProvider providerFor(Archiver archiver) {
         return new AbstractArchiverProvider() {
             @Override
@@ -60,6 +109,13 @@ class ConfiguringArchiverFactoryIT {
             @Override
             protected Archiver createArchiver() {
                 return archiver;
+            }
+
+            @Override
+            protected ArchiverProviderDescriptor createDescriptor() {
+                return ArchiverProviderDescriptor.builder()
+                        .timestampStorage(TimestampStorage.NONE)
+                        .build();
             }
         };
     }

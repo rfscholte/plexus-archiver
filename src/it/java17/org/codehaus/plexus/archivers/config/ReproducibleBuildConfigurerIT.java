@@ -9,6 +9,8 @@ import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,16 +18,20 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.codehaus.plexus.archivers.ArchiverConfigurer;
 import org.codehaus.plexus.archivers.Archivers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.Isolated;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests for ReproducibleBuildConfigurer.
  */
+@Isolated
 class ReproducibleBuildConfigurerIT {
 
     @Test
@@ -126,6 +132,43 @@ class ReproducibleBuildConfigurerIT {
         try (ZipFile zip = new ZipFile(archivePath.toFile())) {
             assertFileContents(zip, Map.of("file.txt", "content"));
         }
+    }
+
+    @Test
+    void reproducibleBuildKeepsUserSettings(@TempDir Path tempDir) throws Exception {
+        Path sourceDir = Files.createDirectories(tempDir.resolve("source"));
+        Files.writeString(sourceDir.resolve("a.txt"), "alpha");
+        Files.writeString(sourceDir.resolve("b.txt"), "bravo");
+        Path archivePath = tempDir.resolve("archive.tar");
+
+        ArchiverConfigurer configuration = ArchiverConfigurer.reproducible(rb -> {
+                    rb.setOverrideLastModifiedTime(FileTime.from(Instant.parse("2020-01-01T00:00:00Z")));
+                    rb.setFilenameComparator(Comparator.reverseOrder());
+                    rb.setOverrideUid(1234);
+                    rb.setOverrideUserName("builder");
+                    rb.setOverrideGid(5678);
+                    rb.setOverrideGroupName("staff");
+                })
+                .config(settings -> settings.addResources(ResourceScan.fromDirectory(sourceDir)));
+
+        Archivers.createArchiver(configuration).createArchive(archivePath);
+
+        List<TarArchiveEntry> files = new ArrayList<>();
+        try (TarArchiveInputStream tar = new TarArchiveInputStream(Files.newInputStream(archivePath))) {
+            for (TarArchiveEntry entry = tar.getNextEntry(); entry != null; entry = tar.getNextEntry()) {
+                if (entry.isFile()) {
+                    files.add(entry);
+                }
+            }
+        }
+
+        assertThat(files).extracting(TarArchiveEntry::getName).containsExactly("b.txt", "a.txt");
+        assertThat(files).allSatisfy(entry -> {
+            assertThat(entry.getLongUserId()).as("uid of %s", entry.getName()).isEqualTo(1234);
+            assertThat(entry.getUserName()).as("user of %s", entry.getName()).isEqualTo("builder");
+            assertThat(entry.getLongGroupId()).as("gid of %s", entry.getName()).isEqualTo(5678);
+            assertThat(entry.getGroupName()).as("group of %s", entry.getName()).isEqualTo("staff");
+        });
     }
 
     private static void createReproducibleZip(Path sourceDir, Path archivePath, FileTime ts) throws Exception {

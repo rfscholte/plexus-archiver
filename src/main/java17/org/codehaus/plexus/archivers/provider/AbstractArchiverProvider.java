@@ -32,4 +32,11 @@ public abstract non-sealed class AbstractArchiverProvider implements ArchiverPro
     public final Archiver newArchiver() {
         return createArchiver();
     }
+
+    protected abstract ArchiverProviderDescriptor createDescriptor();
+
+    @Override
+    public final ArchiverProviderDescriptor descriptor() {
+        return createDescriptor();
+    }
 }

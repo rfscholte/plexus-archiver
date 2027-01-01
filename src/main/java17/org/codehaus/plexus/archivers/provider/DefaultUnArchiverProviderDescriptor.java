@@ -2,7 +2,7 @@ package org.codehaus.plexus.archivers.provider;
 
 import java.util.Objects;
 
-final record DefaultUnArchiverProviderDescriptor(Destination destination) implements UnArchiverProviderDescriptor {
+record DefaultUnArchiverProviderDescriptor(Destination destination) implements UnArchiverProviderDescriptor {
 
     static final class DefaultBuilder implements Builder {
 

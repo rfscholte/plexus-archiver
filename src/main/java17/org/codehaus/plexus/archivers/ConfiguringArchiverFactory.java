@@ -17,8 +17,10 @@
 package org.codehaus.plexus.archivers;
 
 import java.io.File;
+import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Objects;
+import java.util.TimeZone;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -43,6 +45,7 @@ import org.codehaus.plexus.archivers.config.PermissionPolicy;
 import org.codehaus.plexus.archivers.config.ResourceScan;
 import org.codehaus.plexus.archivers.config.SymbolicLinkHandling;
 import org.codehaus.plexus.archivers.provider.ArchiverProvider;
+import org.codehaus.plexus.archivers.provider.ArchiverProviderDescriptor.TimestampStorage;
 import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 import org.codehaus.plexus.components.io.resources.AbstractPlexusIoResourceCollection;
 import org.codehaus.plexus.components.io.resources.PlexusIoArchivedResourceCollection;
@@ -69,8 +72,10 @@ final class ConfiguringArchiverFactory {
                     + configurer.getClass().getName());
         }
         Archiver archiver = provider.newArchiver();
-        if (config.reproducibleBuildSettings() != null) {
-            reproducible(archiver).accept(config.reproducibleBuildSettings());
+
+        DefaultReproducibleBuildSettings reproducibleSettings = config.reproducibleBuildSettings();
+        if (reproducibleSettings != null) {
+            reproducible(archiver, provider.descriptor().timestampStorage()).accept(reproducibleSettings);
         }
 
         DefaultArchiverSettings settings = config.archiverSettings();
@@ -92,25 +97,26 @@ final class ConfiguringArchiverFactory {
         return archiver;
     }
 
-    private static Consumer<DefaultReproducibleBuildSettings> reproducible(Archiver archiver) {
+    private static Consumer<DefaultReproducibleBuildSettings> reproducible(
+            Archiver archiver, TimestampStorage timestampStorage) {
         return settings -> {
+            if (settings.overrideLastModifiedTime() != null) {
+                archiver.setLastModifiedTime(normalize(timestampStorage, settings.overrideLastModifiedTime()));
+            }
             if (settings.filenameComparator() != null) {
                 archiver.setFilenameComparator(settings.filenameComparator());
-            }
-            if (settings.overrideGid() != null) {
-                archiver.setOverrideGid(settings.overrideGid());
-            }
-            if (settings.overrideGroupName() != null) {
-                archiver.setOverrideGroupName(settings.overrideGroupName());
-            }
-            if (settings.overrideLastModifiedTime() != null) {
-                archiver.configureReproducibleBuild(settings.overrideLastModifiedTime());
             }
             if (settings.overrideUid() != null) {
                 archiver.setOverrideUid(settings.overrideUid());
             }
             if (settings.overrideUserName() != null) {
                 archiver.setOverrideUserName(settings.overrideUserName());
+            }
+            if (settings.overrideGid() != null) {
+                archiver.setOverrideGid(settings.overrideGid());
+            }
+            if (settings.overrideGroupName() != null) {
+                archiver.setOverrideGroupName(settings.overrideGroupName());
             }
         };
     }
@@ -328,4 +334,27 @@ final class ConfiguringArchiverFactory {
             }
         };
     }
+
+    private static FileTime normalize(TimestampStorage storage, FileTime time) {
+        if (storage == TimestampStorage.LOCAL_TIME) {
+            return FileTime.fromMillis(dosToJavaTime(time.toMillis()));
+        }
+        if (storage == TimestampStorage.UTC
+                || storage == TimestampStorage.FILE_SYSTEM
+                || storage == TimestampStorage.NONE) {
+            return time;
+        }
+        throw new IncompatibleClassChangeError("Unsupported TimestampStorage implementation: "
+                + storage.getClass().getName());
+    }
+
+    // Mirrors AbstractZipArchiver.normalizeLastModifiedTime: zip stores local wall-clock time,
+    // so the default time zone offset is reverted to make entry times reproducible.
+    private static long dosToJavaTime(long dosTime) {
+        long time = Math.max(dosTime, MIN_DOS_JAVA_TIME);
+        return time - TimeZone.getDefault().getOffset(time);
+    }
+
+    // minimum DOS time that gives a positive Java time in every time zone (largest offset is UTC+14)
+    private static final long MIN_DOS_JAVA_TIME = 1000L * 14 * 3600;
 }

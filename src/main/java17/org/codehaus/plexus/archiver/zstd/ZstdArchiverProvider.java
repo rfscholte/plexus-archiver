@@ -19,6 +19,8 @@ package org.codehaus.plexus.archiver.zstd;
 
 import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archivers.provider.AbstractArchiverProvider;
+import org.codehaus.plexus.archivers.provider.ArchiverProviderDescriptor;
+import org.codehaus.plexus.archivers.provider.ArchiverProviderDescriptor.TimestampStorage;
 
 /**
  * @since 5.0.0
@@ -27,11 +29,18 @@ public final class ZstdArchiverProvider extends AbstractArchiverProvider {
 
     @Override
     public String getName() {
-        return "zst";
+        return "zstd";
     }
 
     @Override
     protected Archiver createArchiver() {
         return new ZstdArchiver();
+    }
+
+    @Override
+    protected ArchiverProviderDescriptor createDescriptor() {
+        return ArchiverProviderDescriptor.builder()
+                .timestampStorage(TimestampStorage.NONE)
+                .build();
     }
 }

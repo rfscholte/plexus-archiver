@@ -19,6 +19,8 @@ package org.codehaus.plexus.archiver.gzip;
 
 import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archivers.provider.AbstractArchiverProvider;
+import org.codehaus.plexus.archivers.provider.ArchiverProviderDescriptor;
+import org.codehaus.plexus.archivers.provider.ArchiverProviderDescriptor.TimestampStorage;
 
 /**
  * @since 5.0.0
@@ -33,5 +35,12 @@ public final class GZipArchiverProvider extends AbstractArchiverProvider {
     @Override
     protected Archiver createArchiver() {
         return new GZipArchiver();
+    }
+
+    @Override
+    protected ArchiverProviderDescriptor createDescriptor() {
+        return ArchiverProviderDescriptor.builder()
+                .timestampStorage(TimestampStorage.NONE)
+                .build();
     }
 }

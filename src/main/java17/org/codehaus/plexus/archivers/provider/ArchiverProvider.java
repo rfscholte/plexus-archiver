@@ -37,4 +37,6 @@ public sealed interface ArchiverProvider permits AbstractArchiverProvider {
      * @since 5.0.0
      */
     Archiver newArchiver();
+
+    ArchiverProviderDescriptor descriptor();
 }
