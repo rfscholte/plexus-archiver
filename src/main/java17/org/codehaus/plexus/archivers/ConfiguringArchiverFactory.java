@@ -19,9 +19,7 @@ package org.codehaus.plexus.archivers;
 import java.io.File;
 import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFilePermission;
-import java.util.Comparator;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.TimeZone;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -105,23 +103,14 @@ final class ConfiguringArchiverFactory {
             if (settings.overrideLastModifiedTime() != null) {
                 archiver.setLastModifiedTime(normalize(timestampStorage, settings.overrideLastModifiedTime()));
             }
-            Comparator<String> filenameComparator =
-                    Optional.ofNullable(settings.filenameComparator()).orElse(String::compareTo);
-            archiver.setFilenameComparator(filenameComparator);
-
-            int overrideUid = Optional.ofNullable(settings.overrideUid()).orElse(0);
-            archiver.setOverrideUid(overrideUid);
-
-            String overrideUsername =
-                    Optional.ofNullable(settings.overrideUserName()).orElse("root");
-            archiver.setOverrideUserName(overrideUsername);
-
-            int overrideGid = Optional.ofNullable(settings.overrideGid()).orElse(0);
-            archiver.setOverrideGid(overrideGid);
-
-            String overrideGroupName =
-                    Optional.ofNullable(settings.overrideGroupName()).orElse("root");
-            archiver.setOverrideGroupName(overrideGroupName);
+            archiver.setFilenameComparator(Objects.requireNonNullElse(
+                    settings.filenameComparator(), ReproducibleBuildDefaults.FILENAME_COMPARATOR));
+            archiver.setOverrideUid(Objects.requireNonNullElse(settings.overrideUid(), ReproducibleBuildDefaults.UID));
+            archiver.setOverrideUserName(
+                    Objects.requireNonNullElse(settings.overrideUserName(), ReproducibleBuildDefaults.USER_NAME));
+            archiver.setOverrideGid(Objects.requireNonNullElse(settings.overrideGid(), ReproducibleBuildDefaults.GID));
+            archiver.setOverrideGroupName(
+                    Objects.requireNonNullElse(settings.overrideGroupName(), ReproducibleBuildDefaults.GROUP_NAME));
         };
     }
 
