@@ -123,16 +123,28 @@ FileTime ft = archiver.getLastModifiedTime();
 
 ---
 
-### `Archiver`: `configureReproducible(Date)` → `configureReproducibleBuild(FileTime)`
+### `Archiver`: `configureReproducibleBuild(FileTime)` → `ArchiverConfigurer.reproducible(...)`
 
 ```java
-// Before
-archiver.configureReproducible(new Date(1234567890000L));
+// Archiver
+archiver.configureReproducibleBuild(FileTime.from(outputTimestamp));
 
-// After
-import java.nio.file.attribute.FileTime;
+// ArchiverConfigurer
+ArchiverConfigurer configurer = ArchiverConfigurer
+        .reproducible(rb -> rb.setOverrideLastModifiedTime(FileTime.from(outputTimestamp)))
+        .config(settings -> settings.setPermissionPolicy(PermissionPolicy.OWNER_WRITABLE));
+```
 
-archiver.configureReproducibleBuild(FileTime.fromMillis(1234567890000L));
+`configureReproducibleBuild` changes several archiver settings at once. With `ArchiverConfigurer`, each
+adjustment maps to exactly one archiver setting:
+
+- **Timestamp:** optional. Leave it out when an earlier step already normalized the source timestamps.
+- **Filename order, uid/gid, user/group names:** get neutral values unless adjusted; adjustments are never
+  overwritten.
+- **Time zone:** formats that store local time, such as zip and jar, get identical bytes on every build machine.
+- **Permissions:** not part of a reproducible build. Permissions decide how extracted files can be used, which
+  matters for every archive, so they are configured with `ArchiverSettings.setPermissionPolicy(...)`.
+  `configureReproducibleBuild` implied umask `022`; set `PermissionPolicy.OWNER_WRITABLE` to keep that behavior.
 ```
 
 ---
