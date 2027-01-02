@@ -29,7 +29,7 @@ public final class ZstdArchiverProvider extends AbstractArchiverProvider {
 
     @Override
     public String getName() {
-        return "zstd";
+        return "zst";
     }
 
     @Override

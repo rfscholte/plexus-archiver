@@ -4,6 +4,10 @@ import java.util.Objects;
 
 record DefaultUnArchiverProviderDescriptor(Destination destination) implements UnArchiverProviderDescriptor {
 
+    DefaultUnArchiverProviderDescriptor {
+        Objects.requireNonNull(destination, "destination");
+    }
+
     static final class DefaultBuilder implements Builder {
 
         private Destination destination;

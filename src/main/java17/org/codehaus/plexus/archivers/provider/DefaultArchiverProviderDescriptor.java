@@ -4,6 +4,10 @@ import java.util.Objects;
 
 record DefaultArchiverProviderDescriptor(TimestampStorage timestampStorage) implements ArchiverProviderDescriptor {
 
+    DefaultArchiverProviderDescriptor {
+        Objects.requireNonNull(timestampStorage, "timestampStorage");
+    }
+
     static final class DefaultBuilder implements Builder {
 
         private TimestampStorage timestampStorage;

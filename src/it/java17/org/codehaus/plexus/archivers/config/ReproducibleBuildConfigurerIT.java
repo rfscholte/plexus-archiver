@@ -24,14 +24,12 @@ import org.codehaus.plexus.archivers.ArchiverConfigurer;
 import org.codehaus.plexus.archivers.Archivers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.api.parallel.Isolated;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests for ReproducibleBuildConfigurer.
  */
-@Isolated
 class ReproducibleBuildConfigurerIT {
 
     @Test
