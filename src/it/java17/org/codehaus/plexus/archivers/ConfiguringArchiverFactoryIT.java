@@ -5,8 +5,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.ServiceLoader;
 import java.util.TimeZone;
+import java.util.stream.Stream;
 
 import org.codehaus.plexus.archiver.Archiver;
 import org.codehaus.plexus.archiver.diags.NoOpArchiver;
@@ -62,6 +64,21 @@ class ConfiguringArchiverFactoryIT {
         assertThat(archiver.duplicateBehavior).isNull();
         assertThat(archiver.umask).isNull();
         assertThat(archiver.dotFileDirectory).isNull();
+    }
+
+    @Test
+    void appliesReproducibleDefaultsWhenNotSet() {
+        CapturingArchiver archiver = new CapturingArchiver();
+
+        new ConfiguringArchiverFactory(providerFor(archiver), () -> null)
+                .newArchiver(ArchiverConfigurer.reproducible(rb -> {}).config(settings -> {}));
+
+        assertThat(Stream.of("b", "a", "B").sorted(archiver.filenameComparator)).containsExactly("B", "a", "b");
+        assertThat(archiver.overrideUid).isZero();
+        assertThat(archiver.overrideUserName).isEqualTo("root");
+        assertThat(archiver.overrideGid).isZero();
+        assertThat(archiver.overrideGroupName).isEqualTo("root");
+        assertThat(archiver.lastModifiedTime).isNull();
     }
 
     @ParameterizedTest
@@ -121,10 +138,53 @@ class ConfiguringArchiverFactoryIT {
     }
 
     private static final class CapturingArchiver extends NoOpArchiver {
+
+        private Comparator<String> filenameComparator;
+        private Integer overrideUid;
+        private String overrideUserName;
+        private Integer overrideGid;
+        private String overrideGroupName;
+        private FileTime lastModifiedTime;
+
         private boolean forced;
         private String duplicateBehavior;
         private Integer umask;
         private File dotFileDirectory;
+
+        @Override
+        public void setFilenameComparator(Comparator<String> c) {
+            filenameComparator = c;
+        }
+
+        @Override
+        public void setOverrideUid(int uid) {
+            overrideUid = uid;
+        }
+
+        @Override
+        public void setOverrideUserName(String name) {
+            overrideUserName = name;
+        }
+
+        @Override
+        public void setOverrideGid(int gid) {
+            overrideGid = gid;
+        }
+
+        @Override
+        public void setOverrideGroupName(String name) {
+            overrideGroupName = name;
+        }
+
+        @Override
+        public void setLastModifiedTime(FileTime time) {
+            lastModifiedTime = time;
+        }
+
+        @Override
+        public void configureReproducibleBuild(FileTime time) {
+            throw new AssertionError("configureReproducibleBuild must not be used");
+        }
 
         @Override
         public void setForced(boolean forced) {
