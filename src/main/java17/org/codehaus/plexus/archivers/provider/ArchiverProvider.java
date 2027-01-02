@@ -27,16 +27,16 @@ import org.codehaus.plexus.archiver.Archiver;
  */
 public sealed interface ArchiverProvider permits AbstractArchiverProvider {
 
+    /** @return the format name, for example {@code zip} or {@code tar.gz} */
     String getName();
 
     /**
-     * Creates and configures a new archiver.
+     * Creates a new, unconfigured archiver. Called by the library, which configures it before use.
      *
-     * @param configurer configuration to apply before returning the archiver
-     * @return the configured archiver
-     * @since 5.0.0
+     * @return a new archiver
      */
     Archiver newArchiver();
 
+    /** @return how this provider's format behaves; used by the library to map settings correctly */
     ArchiverProviderDescriptor descriptor();
 }

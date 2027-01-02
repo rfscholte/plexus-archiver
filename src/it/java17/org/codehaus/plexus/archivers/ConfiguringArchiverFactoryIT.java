@@ -81,6 +81,17 @@ class ConfiguringArchiverFactoryIT {
         assertThat(archiver.lastModifiedTime).isNull();
     }
 
+    @Test
+    void mapsUmask022PermissionPolicy() {
+        CapturingArchiver archiver = new CapturingArchiver();
+
+        new ConfiguringArchiverFactory(providerFor(archiver), () -> null)
+                .newArchiver(ArchiverConfigurer.config(
+                        settings -> settings.setPermissionPolicy(PermissionPolicy.OWNER_WRITABLE)));
+
+        assertThat(archiver.umask).isEqualTo(0022);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"zip", "mjar"})
     void normalizesTimestampIndependentOfTimeZone(String format, @TempDir Path tempDir) throws Exception {

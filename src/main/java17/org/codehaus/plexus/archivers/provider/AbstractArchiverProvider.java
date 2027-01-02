@@ -26,6 +26,7 @@ import org.codehaus.plexus.archiver.Archiver;
  */
 public abstract non-sealed class AbstractArchiverProvider implements ArchiverProvider {
 
+    /** @return a new archiver instance for this format, never shared */
     protected abstract Archiver createArchiver();
 
     @Override
@@ -33,6 +34,7 @@ public abstract non-sealed class AbstractArchiverProvider implements ArchiverPro
         return createArchiver();
     }
 
+    /** @return the description of this format; see {@link ArchiverProviderDescriptor.TimestampStorage} */
     protected abstract ArchiverProviderDescriptor createDescriptor();
 
     @Override

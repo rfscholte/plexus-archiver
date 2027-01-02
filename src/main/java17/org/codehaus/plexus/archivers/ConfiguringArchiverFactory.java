@@ -97,6 +97,12 @@ final class ConfiguringArchiverFactory {
         return archiver;
     }
 
+    /**
+     * Applies the reproducible build settings to the archiver. Each adjusted setting is used as-is; every other
+     * setting gets its value from {@link ReproducibleBuildDefaults}.
+     * The last-modified time is the exception: it has no default and is only applied when set, normalized according
+     * to the provider's {@link TimestampStorage}.
+     */
     private static Consumer<DefaultReproducibleBuildSettings> reproducible(
             Archiver archiver, TimestampStorage timestampStorage) {
         return settings -> {

@@ -5,6 +5,8 @@ import java.util.Comparator;
 /**
  * Neutral values used by a reproducible build for every setting the user did not adjust.
  * They are not recommendations; they only remove build-machine dependent data.
+ *
+ * Used by {@link ConfiguringArchiverFactory} for every reproducible build setting that is not adjusted.
  */
 final class ReproducibleBuildDefaults {
 

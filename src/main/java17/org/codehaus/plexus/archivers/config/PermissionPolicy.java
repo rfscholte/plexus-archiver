@@ -7,6 +7,18 @@ public sealed interface PermissionPolicy
 
     PermissionPolicy IGNORE = new IgnorePermissionPolicy();
 
+    /**
+     * Only the owner can write; group and others keep read and execute permissions.
+     * Equivalent to umask {@code 022}: files become {@code rw-r--r--}, directories {@code rwxr-xr-x}.
+     *
+     * <p>Recommended for both reproducible and non-reproducible archives. The resulting permissions don't depend
+     * on the umask of the build machine, and extracted files aren't writable by other users.</p>
+     *
+     * <p>Not applied automatically; set it with
+     * {@link org.codehaus.plexus.archivers.settings.ArchiverSettings#setPermissionPolicy(PermissionPolicy)}.</p>
+     */
+    PermissionPolicy OWNER_WRITABLE = umask(FilePermissions.ofMode(0022));
+
     static PermissionPolicy umask(FilePermissions mask) {
         return new UmaskPermissionPolicy(mask);
     }

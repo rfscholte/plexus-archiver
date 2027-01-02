@@ -20,43 +20,37 @@ import java.nio.file.attribute.FileTime;
 import java.util.Comparator;
 
 /**
- * Reproducible build settings for archive creation.
+ * Collects adjustments for a reproducible build, which removes data from the archive that depends on the build
+ * machine. Settings that are not adjusted are decided by the library.
  *
- * <p>
- * Setters with the {@code Override} prefix apply values unconditionally to emitted archive metadata.
- * </p>
+ * <p>File permissions are not part of these settings: they decide how extracted files can be used, which matters
+ * for every archive. Use {@link ArchiverSettings#setPermissionPolicy(PermissionPolicy)}; a fixed
+ * {@link PermissionPolicy#modes(FileMode, DirectoryMode)} gives fully reproducible permissions.</p>
+ *
+ * <p>Single-valued settings; last call wins.</p>
  *
  * @since 5.0.0
  */
 public interface ReproducibleBuildSettings {
 
-    /**
-     * Sets the comparator used to sort filenames when scanning directories.
-     */
+    /** Sets the order of entries found when scanning directories. */
     void setFilenameComparator(Comparator<String> filenameComparator);
 
     /**
-     * Overrides the last-modified time for archive entries.
+     * Sets the last-modified time of all entries. The time is stored the same way regardless of the build machine's
+     * time zone. Ignored by formats that store no entry time.
      */
     void setOverrideLastModifiedTime(FileTime fileTime);
 
-    /**
-     * Overrides the uid in archive metadata.
-     */
+    /** Sets the uid of all entries. Ignored by formats without ownership metadata. */
     void setOverrideUid(int uid);
 
-    /**
-     * Overrides the user name in archive metadata.
-     */
+    /** Sets the user name of all entries. Ignored by formats without ownership metadata. */
     void setOverrideUserName(String userName);
 
-    /**
-     * Overrides the gid in archive metadata.
-     */
+    /** Sets the gid of all entries. Ignored by formats without ownership metadata. */
     void setOverrideGid(int gid);
 
-    /**
-     * Overrides the group name in archive metadata.
-     */
+    /** Sets the group name of all entries. Ignored by formats without ownership metadata. */
     void setOverrideGroupName(String groupName);
 }

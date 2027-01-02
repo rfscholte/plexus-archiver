@@ -37,6 +37,11 @@
  *         settings.addResource(ResourceScan.fromDirectory(classes), emit -> {})))
  *     .createArchive(Path.of("target/app.jar"));
  *
+ * ArchiverConfigurer configurer = ArchiverConfigurer
+ *         .reproducible(rb -> rb.setOverrideLastModifiedTime(FileTime.from(Instant.ofEpochSecond(epoch))))
+ *         .config(settings -> settings.addResources(ResourceScan.fromDirectory(Path.of("target/classes"))));
+ * Archivers.createArchiver(configurer).createArchive(Path.of("target/app.jar"));
+ *
  * Archivers.createUnArchiver(UnArchiverConfigurer.config(settings ->
  *         settings.setDestination(Path.of("target/extracted"))))
  *     .extractArchive(Path.of("app.zip"));
